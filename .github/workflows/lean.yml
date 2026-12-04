@@ -1,0 +1,29 @@
+name: Lean
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "lean/**"
+      - ".github/workflows/lean.yml"
+  pull_request:
+    paths:
+      - "lean/**"
+      - ".github/workflows/lean.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # Installs the toolchain from lean-toolchain, fetches the Mathlib cache,
+      # and runs `lake build` (default targets: GroupIso and GroupIso.Verification).
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+
+      - name: Replay the axiom checks
+        working-directory: lean
+        run: lake env lean GroupIso/Verification.lean
