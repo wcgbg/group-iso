@@ -1,0 +1,21 @@
+name = "group_iso"
+version = "0.1.0"
+keywords = ["math", "complexity"]
+defaultTargets = ["GroupIso", "GroupIso.Verification"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+
+# cslib-frontier brings CSLib and Mathlib transitively; never pin Mathlib separately.
+[[require]]
+name = "cslib-frontier"
+git = "https://github.com/cslib-community/cslib-frontier"
+rev = "8c4e8a53e70025d0a75dd77fd7d9e3fc2c48dd33"
+
+[[lean_lib]]
+name = "GroupIso"
+# The library does not use the module system; silence the importer warning.
+allowNonModules = true
