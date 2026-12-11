@@ -1,0 +1,48 @@
+name: Lean
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "lean/**"
+      - ".github/workflows/lean.yml"
+  pull_request:
+    paths:
+      - "lean/**"
+      - ".github/workflows/lean.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # A full build needs about 21 GB: toolchain 3 GB, Mathlib cache 1.3 GB
+      # download plus 7 GB unpacked, other packages 1.5 GB, and the project's
+      # own build 9.4 GB (7.3 GB of it Lake's per-module setup.json files).
+      # The stock runner has less free space, so delete preinstalled tools first.
+      - name: Free disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc \
+            /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+          sudo docker image prune --all --force > /dev/null
+          df -h /
+
+      - uses: actions/checkout@v5
+
+      # Installs the toolchain from lean-toolchain, fetches the Mathlib cache,
+      # and runs `lake build` (default targets: GroupIso and GroupIso.Verification).
+      # GitHub caching is off: the 18 GB .lake directory is over the 10 GB
+      # repository cache limit, and archiving it would use several more GB of disk.
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+          use-github-cache: false
+
+      - name: Replay the axiom checks
+        working-directory: lean
+        run: lake env lean GroupIso/Verification.lean
+
+      - name: Report disk usage
+        if: always()
+        run: df -h /

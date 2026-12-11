@@ -1,0 +1,212 @@
+import GroupIso.Classical.F2ClMod.Chain
+
+/-!
+# The joint algebra on the chain part plus the remaining simple types (wave F2, `ClMod`)
+
+The common core of the clauses "the remaining nontrivial simple module types give separate
+semisimple algebra factors" of `family:odd-image` (proof of `family:odd-image`) and
+"composition-disjoint nontrivial simple types give separate semisimple factors" of
+`family:binary-adjoint`: `jointChain_separate`.
+
+A group `G` acts on the joint chain sum `⊕_i M_i` through a surjection `φ : G → ∏_i D_i` (for
+mixed families, the projection to the factors carrying the chains), and on a finite module `S` of
+exponent `p` whose composition factors are nontrivial and not isomorphic to any middle factor `H_i`.
+If the prime-field algebra on `⊕_i M_i` is `F_p I + ⊕_i R_i` (`JointChainAlgebra`), then the
+prime-field enveloping algebra on `(⊕_i M_i) ⊕ S` is the product of `F_p I + ⊕_i R_i` and the
+enveloping algebra of `S`: a pair `(T, B)` of operators on the two parts is induced by one algebra
+element exactly when `T ∈ F_p I + ⊕_i R_i` and `B ∈ envFp σ`. If `S` is semisimple, the second
+factor is a semisimple ring.
+
+Proof: the two parts are composition-disjoint (`compDisjZ_chain`), so the two-sided Chinese
+remainder theorem (`exists_sep`, from `family_joint_enveloping_splitting`) gives an idempotent `e`
+of the algebra that is the identity on the chain part and zero on `S`; the algebra elements act
+diagonally, and `A₁ e + B₂ (1 - e)` realizes any pair.
+
+All proved, without axioms beyond Lean's core.
+-/
+
+namespace GroupIso.F2ClMod
+
+open GroupIso.Classical Matrix
+
+section General
+
+variable {G W : Type*} [Group G] [AddCommGroup W]
+
+/-- Surjections of the acting group do not change `envFp`. -/
+theorem envFp_comp_surj {G' : Type*} [Group G'] (ρ : Representation ℤ G' W) (π : G →* G')
+    (hπ : Function.Surjective π) : envFp (ρ.comp π) = envFp ρ := by
+  unfold envFp
+  congr 1
+  ext A
+  constructor
+  · rintro ⟨g, rfl⟩; exact ⟨π g, rfl⟩
+  · rintro ⟨g', rfl⟩
+    obtain ⟨g, rfl⟩ := hπ g'
+    exact ⟨g, rfl⟩
+
+/-- The image of `envFp` under an additive map sending the action to another action. -/
+theorem envFp_map {W' : Type*} [AddCommGroup W'] (ρ : Representation ℤ G W)
+    (ρ' : Representation ℤ G W') (Φ : Module.End ℤ W →+ Module.End ℤ W')
+    (hΦ : ∀ g, Φ (ρ g) = ρ' g) : (envFp ρ).map Φ = envFp ρ' := by
+  unfold envFp
+  rw [AddMonoidHom.map_closure]
+  congr 1
+  ext A
+  constructor
+  · rintro ⟨_, ⟨g, rfl⟩, rfl⟩; exact ⟨g, (hΦ g).symm⟩
+  · rintro ⟨g, rfl⟩; exact ⟨ρ g, ⟨g, rfl⟩, hΦ g⟩
+
+end General
+
+section Product
+
+variable {G V S : Type*} [Group G] [AddCommGroup V] [AddCommGroup S]
+  (ρ : Representation ℤ G V) (σ : Representation ℤ G S)
+
+/-- The block `V → V` of an operator on `V × S`. -/
+def blk₁ : Module.End ℤ (V × S) →+ Module.End ℤ V where
+  toFun A := LinearMap.fst ℤ V S ∘ₗ A ∘ₗ LinearMap.inl ℤ V S
+  map_zero' := by ext; simp
+  map_add' _ _ := by ext; simp
+
+/-- The block `S → S` of an operator on `V × S`. -/
+def blk₂ : Module.End ℤ (V × S) →+ Module.End ℤ S where
+  toFun A := LinearMap.snd ℤ V S ∘ₗ A ∘ₗ LinearMap.inr ℤ V S
+  map_zero' := by ext; simp
+  map_add' _ _ := by ext; simp
+
+theorem blk₁_apply (A : Module.End ℤ (V × S)) (x : V) : blk₁ A x = (A (x, 0)).1 := rfl
+
+theorem blk₂_apply (A : Module.End ℤ (V × S)) (s : S) : blk₂ A s = (A (0, s)).2 := rfl
+
+/-- Elements of the enveloping algebra of `V × S` act diagonally. -/
+theorem envFp_prod_diag {A : Module.End ℤ (V × S)} (hA : A ∈ envFp (Representation.prod ρ σ)) :
+    ∀ x s, A (x, s) = (blk₁ A x, blk₂ A s) := by
+  induction hA using AddSubgroup.closure_induction with
+  | mem B hB =>
+    obtain ⟨g, rfl⟩ := hB
+    intro x s
+    simp [blk₁_apply, blk₂_apply]
+  | zero => intro x s; rfl
+  | add B C _ _ hB hC =>
+    intro x s
+    rw [LinearMap.add_apply, hB, hC, map_add, map_add]; rfl
+  | neg B _ hB =>
+    intro x s
+    rw [LinearMap.neg_apply, hB, map_neg, map_neg]; rfl
+
+theorem envFp_blk₁ : (envFp (Representation.prod ρ σ)).map blk₁ = envFp ρ :=
+  envFp_map _ _ _ fun g => by ext x; simp [blk₁_apply]
+
+theorem envFp_blk₂ : (envFp (Representation.prod ρ σ)).map blk₂ = envFp σ :=
+  envFp_map _ _ _ fun g => by ext s; simp [blk₂_apply]
+
+end Product
+
+variable {G : Type*} [Group G] [Finite G] {p t : ℕ} [Fact p.Prime] (Fs : Fin t → ClFactor p)
+  (φ : G →* ClProd Fs) {S : Type*} [AddCommGroup S] [Finite S] (σ : Representation ℤ G S)
+
+/-- **The joint algebra is the chain algebra times a separate semisimple factor** (the conclusion
+of `jointChain_separate`; `family:matrix-enveloping-algebras-injective-quotients`, `family:binary-adjoint`):
+
+1. an operator `T` on `⊕_i M_i` together with an operator `B` on `S` is the restriction of one
+   element `A` of the prime-field enveloping algebra of `G` on `(⊕_i Mat(n_i, K_i)) × S` exactly
+   when `T ∈ F_p I + ⊕_i R_i` (`T = c · id + ⊕_i a_i` on `⊕_i M_i`, `a_i ∈ R_i`, `IsChainBlock`)
+   and `B` lies in the prime-field enveloping algebra of `S`;
+2. if `S` is semisimple, the separate factor (the ring generated by `σ(G)`, `envRing σ`, which as
+   a set is `envFp σ`, `mem_envRing_iff`) is a semisimple ring. -/
+def JointSeparate : Prop :=
+  (∀ (T : Mats Fs →+ Mats Fs) (B : Module.End ℤ S),
+    (∃ A ∈ envFp (jointRep Fs φ σ),
+        (∀ X : Mats Fs, (∀ i, X i ∈ adjM (Fs i).form) → A (X, 0) = (T X, 0)) ∧
+        ∀ s, A (0, s) = (0, B s)) ↔
+      (∃ (c : ℤ) (a : ∀ i, Matrix (Fin (Fs i).n) (Fin (Fs i).n) (Fs i).K →+
+          Matrix (Fin (Fs i).n) (Fin (Fs i).n) (Fs i).K),
+        (∀ i, IsChainBlock (Fs i).form (a i)) ∧
+        ∀ X : Mats Fs, (∀ i, X i ∈ adjM (Fs i).form) → T X = c • X + fun i => a i (X i)) ∧
+      B ∈ envFp σ) ∧
+  (IsSemisimpleAdd σ ⊤ → IsSemisimpleRing (envRing σ))
+
+/-- The composition factors of `S` are nontrivial and not isomorphic to any middle factor
+`H_i = M_{i,0}/K_i I` (as `G`-modules, `F2ClMod.QIso`): the "remaining nontrivial simple module
+types" of `family:odd-image`, `family:binary-adjoint`. -/
+def RemainingTypes : Prop :=
+  ∀ N P : AddSubgroup S, IsSimpleAdd σ N P →
+    ¬(∀ g, ∀ x ∈ N, σ g x - x ∈ P) ∧
+      ∀ i, ¬QIso σ N P (facRep Fs φ i) (adjM0 (Fs i).form) (scalM (Fs i).form)
+
+/-- **The joint algebra on the chain part and the remaining simple types** (`family:matrix-enveloping-algebras-injective-quotients`,
+proof of `family:odd-image`; `family:binary-adjoint`). Let `G` act on `⊕_i Mat(n_i, K_i)` by conjugation through a
+surjection `φ : G → ∏_i D_i` of valid factors whose chains have simple middle factors
+`H_i = M_{i,0}/K_i I` and whose joint algebra on `⊕_i M_i` is `F_p I + ⊕_i R_i`
+(`JointChainAlgebra`), and on a finite module `S` of exponent `p` by `σ`. If every composition
+factor (simple subquotient) of `S` is nontrivial and not isomorphic to any `H_i`
+(`RemainingTypes`), then the joint prime-field enveloping algebra on `(⊕_i M_i) ⊕ S` is the
+product of `F_p I + ⊕_i R_i` and a separate factor, semisimple when `S` is (`JointSeparate`). -/
+theorem jointChain_separate (hV : ∀ i, (Fs i).form.Valid) (hφ : Function.Surjective φ)
+    (hsimp : ∀ i, IsSimpleAdd (conjRep (Fs i).form) (adjM0 (Fs i).form) (scalM (Fs i).form))
+    (hJ : JointChainAlgebra Fs) (hpS : ∀ x : S, p • x = 0) (htypes : RemainingTypes Fs φ σ) :
+    JointSeparate Fs φ σ := by
+  refine ⟨fun T B => ?_, isSemisimpleRing_envRing σ⟩
+  set ρE := jointRep Fs φ σ
+  set U : AddSubgroup (Mats Fs × S) := (AddSubgroup.pi Set.univ fun i => adjM (Fs i).form).prod ⊥
+  set S' : AddSubgroup (Mats Fs × S) := (⊥ : AddSubgroup (Mats Fs)).prod ⊤
+  have hEnv1 : envFp ((jointConjRep Fs).comp φ) = envFp (jointConjRep Fs) :=
+    envFp_comp_surj _ _ hφ
+  constructor
+  · rintro ⟨A, hA, hAT, hAB⟩
+    refine ⟨(hJ T).1 ⟨blk₁ A, ?_, fun X hX => ?_⟩, ?_⟩
+    · rw [← hEnv1, ← envFp_blk₁ _ σ]
+      exact ⟨A, hA, rfl⟩
+    · rw [blk₁_apply, hAT X hX]
+    · have : B = blk₂ A := by ext s; rw [blk₂_apply, hAB s]
+      rw [this, ← envFp_blk₂ ((jointConjRep Fs).comp φ) σ]
+      exact ⟨A, hA, rfl⟩
+  · rintro ⟨hT, hB⟩
+    obtain ⟨A₁, hA₁, hA₁T⟩ := (hJ T).2 hT
+    rw [← hEnv1, ← envFp_blk₁ _ σ] at hA₁
+    obtain ⟨Aa, hAa, hAae⟩ := hA₁
+    rw [← envFp_blk₂ ((jointConjRep Fs).comp φ) σ] at hB
+    obtain ⟨Bb, hBb, hBbe⟩ := hB
+    -- the separating idempotent
+    have hpE : ∀ x : Mats Fs × S, p • x = 0 := by
+      rintro ⟨X, s⟩
+      refine Prod.ext (funext fun i => ?_) (hpS s)
+      exact P6bOddImg.exponent_p_mat (X i)
+    have hU : IsInv ρE U := by
+      have h := isInv_chainL Fs φ σ hV t (fun _ => ⊥) fun i g x hx => by
+        rw [AddSubgroup.mem_bot] at hx ⊢; rw [hx, map_zero]
+      rw [chainL_top] at h
+      exact h
+    have hS' : IsInv ρE S' := by
+      intro g x hx
+      refine AddSubgroup.mem_prod.2 ⟨?_, trivial⟩
+      have hx1 : x.1 = 0 := (AddSubgroup.mem_prod.1 hx).1
+      ext1 i
+      change conjRep (Fs i).form (φ g i) (x.1 i) = 0
+      rw [hx1]; exact map_zero _
+    have hUS : U ⊓ S' = ⊥ := by
+      rw [eq_bot_iff]
+      intro x hx
+      exact Prod.ext (AddSubgroup.mem_prod.1 hx.2).1 (AddSubgroup.mem_prod.1 hx.1).2
+    obtain ⟨e, he, heU, heS⟩ := exists_sep p hpE ρE U S' hU hS' hUS
+      (compDisjZ_chain Fs φ σ hV hφ hsimp htypes)
+    have h1 : (1 : Module.End ℤ (Mats Fs × S)) ∈ envFp ρE := by
+      rw [← map_one ρE]; exact AddSubgroup.subset_closure ⟨1, rfl⟩
+    refine ⟨Aa * e + Bb * (1 - e), (envFp ρE).add_mem (envFp_mul_mem' ρE hAa he)
+      (envFp_mul_mem' ρE hBb ((envFp ρE).sub_mem h1 he)), fun X hX => ?_, fun s => ?_⟩
+    · have hXU : (X, (0 : S)) ∈ U := AddSubgroup.mem_prod.2 ⟨(AddSubgroup.mem_pi _).2 fun i _ => hX i,
+        (AddSubgroup.mem_bot).2 rfl⟩
+      have h0 : (1 - e) (X, (0 : S)) = 0 := by
+        rw [LinearMap.sub_apply, heU _ hXU]; exact sub_self _
+      rw [LinearMap.add_apply, mul_apply_eq_comp, mul_apply_eq_comp, h0, map_zero, add_zero,
+        heU _ hXU, envFp_prod_diag _ _ hAa, hAae, hA₁T X hX, map_zero]
+    · have hsS : ((0 : Mats Fs), s) ∈ S' := AddSubgroup.mem_prod.2 ⟨(AddSubgroup.mem_bot).2 rfl,
+        trivial⟩
+      have h0 : (1 - e) ((0 : Mats Fs), s) = (0, s) := by
+        rw [LinearMap.sub_apply, heS _ hsS, sub_zero]; rfl
+      rw [LinearMap.add_apply, mul_apply_eq_comp, mul_apply_eq_comp, h0, heS _ hsS, map_zero,
+        zero_add, envFp_prod_diag _ _ hBb, hBbe, map_zero]
+
+end GroupIso.F2ClMod

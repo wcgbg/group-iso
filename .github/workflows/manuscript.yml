@@ -1,0 +1,30 @@
+name: Manuscript
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "manuscript/**"
+      - ".github/workflows/manuscript.yml"
+  pull_request:
+    paths:
+      - "manuscript/**"
+      - ".github/workflows/manuscript.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # Compiles with latexmk and pdflatex on TeX Live; fails on any LaTeX error.
+      - uses: xu-cheng/latex-action@v3
+        with:
+          working_directory: manuscript
+          root_file: main.tex
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: manuscript-pdf
+          path: manuscript/main.pdf
