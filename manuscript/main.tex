@@ -13,6 +13,9 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{bookmark}
 \usepackage{xcolor}
+% External links (\href, \url) in dark blue; internal references and citations keep the text color.
+\definecolor{linkdarkblue}{RGB}{0,0,139}
+\hypersetup{colorlinks=true,allcolors=.,urlcolor=linkdarkblue}
 
 % Global switch for revision highlighting.
 \newif\ifshowrededits
@@ -161,12 +164,22 @@
 \newcommand{\cnote}[1]{}
 %{\textcolor{blue}{\small$\bullet$\footnote{\textcolor{blue}{Chuanqi: #1}}}}
 
+% Starts a further paragraph of the title footnote with the same mark (*), set like a new footnote.
+\newcommand{\titlefootnotepar}{\newline\hbox to 1.8em{\hss\textsuperscript{\normalfont\ensuremath{*}}}}
+
 \title{
   Testing isomorphism of finite groups \\
-  in time polynomial in the group order
+  in time polynomial in the group order%
+  \thanks{%
+    This work is licensed under the \href{https://creativecommons.org/licenses/by/4.0/}{Creative Commons Attribution 4.0 International License (CC BY 4.0)}.%
+    \titlefootnotepar
+    The Lean verification of this paper can be found \href{https://github.com/wcgbg/group-iso/}{here}.%
+    \titlefootnotepar
+    This revision grew out of Chengu Wang's project to formalize in Lean the results of the \href{https://group-iso.github.io/main.pdf}{3 November 2026 manuscript by Youming Qiao and Chuanqi Zhang}. As part of the Lean formalization project, Chengu Wang directed a large language model to simplify the tensor and group isomorphism algorithms in the original paper. Sections 8 and 9 of this revision present the resulting algorithms and proofs.%
+  }
 }
 \author{}
-\date{}
+\date{\today}
 
 \begin{document}
 
