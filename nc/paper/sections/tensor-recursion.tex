@@ -1,0 +1,88 @@
+% !TeX root = ../main.tex
+\section{Dimension bounds for tensor recursion}\label{sec:weights}
+
+A \emph{local phase} is one block of work at a call, excluding its
+recursive children. We count phases first and bound their circuit
+depth separately. Children are \emph{successive} when the schedule
+runs them in order, as when a fiber comparison uses the coset returned
+by a quotient comparison. At a \emph{fork}, independent cases run
+concurrently. Each case may itself contain successive children.
+A case inherits the weight of the call at the fork.
+
+\begin{lemma}[Depth of a recursive comparison]\label{lem:phase-bound}
+Assign each nontrivial call a positive integer weight. Suppose that
+for every choice of one case at each fork within a call, the weights
+of its successive children sum to at most the call's weight. Charge
+immediate returns of zero-weight children to the parent's local phases.
+Let $t_v\le t$ bound the number of local phases at call $v$ along
+any such choice, including work before and after forks. If the root
+has weight $w$ and each path contains at most $h$ nontrivial calls,
+the schedule takes at most $wht$ phases.
+\end{lemma}
+
+\begin{proof}
+On a fixed input retain every successive child and a case of maximum
+elapsed time at each fork. Write $\mathcal T$ for the resulting tree
+of nontrivial calls. Successive times add and concurrent times take
+their maximum, so induction on the schedule bounds the elapsed time
+by $\sum_{v\in\mathcal T}t_v$. At each level the total weight is
+at most that of the preceding level, by the hypothesis applied to
+each retained call. Thus each of the at most $h$ levels contains at
+most $w$ calls, giving $\sum_{v\in\mathcal T}t_v\le wht$.
+\end{proof}
+
+For affine comparisons the weight is the quotient dimension.
+For ordinary tensors it is the product of the argument dimensions.
+
+\subsection{Removing fixed tensor multiplicities from an affine equation}
+\label{sec:tensor-compression}
+
+The size of a tensor module can also grow through repeated copies on
+which the acting group preserves the copy labels. The following
+reduction applies to these copies even when the numerator and
+denominator mix them.
+
+\begin{lemma}
+\label{lem:tensor-compression}
+Let $H=\langle S\rangle$ act linearly on a finite-dimensional
+$\mathbb F_p$-space $Z$ which is a direct sum of labeled copies of a
+list of $H$-modules $T_1,\ldots,T_t$. Assume copies of each $T_i$
+have specified identical action matrices. Set $\sigma=\sum_i\dim T_i$.
+For $H$-invariant spaces $P\leq L\leq Z$, suppose an affine action
+on $L/P$ has the induced linear part. Given $x,y\in L/P$, one can
+either certify that its transporter is empty or construct an equivalent
+affine transporter in a subquotient of at most $|S|\sigma$ original labeled
+summands. Its numerator has dimension at most $|S|\sigma^2$.
+\end{lemma}
+
+\begin{proof}
+Center the action at $x$ and choose a lift $u_s\in L$ of each
+generator displacement $s\cdot x-x$. Among the copies of type $T_i$,
+label each copy $j$ by the column $c_j=(u_s(j))_{s\in S}$ of length
+$|S|\dim T_i$ in the given coordinates. Select a column basis by
+prefix ranks. Express every remaining column in this basis.
+
+Let $U\le Z$ consist of the vectors $z$ satisfying the same linear
+relations between copies. For each expansion $c_j=\sum_k a_{jk}c_k$
+in the chosen basis, require $z(j)=\sum_k a_{jk}z(k)$.
+Projection identifies $U$ with the direct sum of the selected copies.
+It is equivariant because $H$ acts identically on copies of a given
+type. The number of selected copies is at most $|S|\sum_i\dim T_i$,
+and $\dim U\le |S|\sum_i(\dim T_i)^2$.
+
+Every $u_s$ belongs to $U\cap L$. Consequently
+$(U\cap L)/(U\cap P)$ embeds in $L/P$ as an invariant direction
+containing every generator displacement. Its translate through $x$
+is preserved by each affine generator and its inverse, so it contains
+the entire orbit. Reject if $y-x$ is outside this direction. Otherwise
+project the two intersections to the selected copies and compare zero
+with the induced target using the given displacements. The elements
+of $H$ solving this equation are exactly the original transporter.
+The construction uses only parallel rank and linear solves.
+\end{proof}
+
+For tensor degree at most $r$ on a catalog of total dimension $\sigma_0$
+(including duals and specified twists), the sum of the dimensions of
+all distinct patterns is at most $\sum_{j=0}^r \sigma_0^j$. Thus the
+compressed coordinates have polynomial dimension in $|S|$ and $\sigma_0$
+for fixed $r$.

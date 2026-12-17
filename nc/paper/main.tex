@@ -1,0 +1,62 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[margin=1.05in]{geometry}
+\usepackage[hyphens]{url}
+\usepackage{xcolor}
+\definecolor{darkblue}{rgb}{0,0,0.55}
+\usepackage[colorlinks,allcolors=darkblue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\Iso}{Iso}
+\title{
+  Cayley-table group isomorphism is in NC
+  \thanks{
+    This work is licensed under the \href{https://creativecommons.org/licenses/by/4.0/}{Creative Commons Attribution 4.0 International License (CC BY 4.0)}.
+  }
+}
+\author{}
+\date{\today}
+\begin{document}
+\maketitle
+\begin{abstract}
+  Given the Cayley tables of two groups of order $N$, we decide whether
+  they are isomorphic using deterministic logspace-uniform Boolean
+  circuits of size $N^{O(1)}$ and depth $(1+\log N)^{O(1)}$. If they
+  are isomorphic, the circuits return one isomorphism and generators
+  of the first group's automorphism group. Together these describe
+  all isomorphisms between the groups.
+
+  We parallelize the polynomial-time algorithm of Qiao and Zhang.
+  In the tensor recursion, a comparison in a fiber needs the full
+  solution coset from the corresponding quotient comparison.
+  To bound the number of such dependent comparisons, we first use
+  linear relations among generator displacements to compress repeated
+  copies of tensor modules. We then track how the dimensions of the
+  resulting spaces split among recursive calls and show that only
+  polylogarithmically many comparisons must run in sequence.
+
+  We also compute in $\mathrm{NC}$ the coset of all lifts of a prescribed
+  quotient isomorphism across abelian kernels, with no restriction on
+  the number of quotient generators.
+\end{abstract}
+
+\input{sections/introduction}
+\input{sections/group-computations}
+\input{sections/tensor-recursion}
+\input{sections/classical-operations}
+\input{sections/affine-transporters}
+\input{sections/three-tensor-comparison}
+\input{sections/cubic-reduction}
+\input{sections/circuit-assembly}
+\input{sections/fixed-quotient}
+\input{sections/orbit-search}
+\input{sections/open-question}
+\input{sections/ai-disclosure}%
+
+\bibliographystyle{alphaurl}
+\bibliography{main}
+
+\end{document}

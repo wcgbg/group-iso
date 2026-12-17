@@ -1,6 +1,6 @@
 # Sources for the Lean axioms
 
-Use the [axiom guide](axiom-review.md) to look up a Lean declaration. The entries below give the editions and results used to check its assumptions. The [manuscript bibliography](../manuscript/references.bib) supplies the paper’s citation keys. Source access was partial or indirect for Artin (1955), Sims (1971), Rónyai (1990), Kleidman–Liebeck (1990), Cohen–Ivanyos–Wales (1997), Ivanyos (2000), and Seress (2003). The corresponding notes identify the available evidence.
+Use the [axiom guide](axiom-review.md) to look up a Lean declaration. The entries below give the editions and results used to check its assumptions. The [manuscript bibliography](../paper/references.bib) supplies the paper’s citation keys. Source access was partial or indirect for Artin (1955), Sims (1971), Rónyai (1990), Kleidman–Liebeck (1990), Cohen–Ivanyos–Wales (1997), Ivanyos (2000), and Seress (2003). The corresponding notes identify the available evidence.
 
 <a id="1955-artin"></a>
 

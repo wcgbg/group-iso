@@ -1,0 +1,123 @@
+% !TeX root = ../main.tex
+\section{Putting the circuits together}\label{sec:assembly}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+  The trivial tables have a unique isomorphism. For $N\ge2$, the
+  degree-two algorithm of Theorem~\ref{thm:quotient-transport} uses the
+  structural and classical computations of Sections~\ref{sec:primitive-component}
+  and~\ref{sec:classical-operations}. It supplies the quadratic
+  comparisons in Lemma~\ref{lem:ordinary-reduction}. That lemma in turn
+  supplies the ordinary tensor comparison needed by the degree-three
+  part of Theorem~\ref{thm:quotient-transport}. We verify its encoding
+  hypotheses on the calls from Theorem~\ref{thm:cubic-reduction}.
+
+  \paragraph{Group representations.}
+  At the root, kernel matrices acting on vectors and quotient
+  permutations acting on the table give a faithful action of polynomial
+  degree, with $\log|H|=(1+\log N)^{O(1)}$ for the acting group $H$.
+  The pair cover for restriction to simple factors adds one table
+  domain and multiplies the order by at most $|Q|$
+  (Section~\ref{sec:quotient-reduction}). The continuing groups in the
+  tensor recursions are subgroups of the original group
+  \cite[Lemma~7.7 and Appendix~D.4]{QiaoZhang}. Hence extra actions on
+  generators can be evaluated on returned elements by the short words
+  of Lemma~\ref{lem:short-lifts}.
+
+  The temporary matrix covers have explicit faithful actions.
+  Factorization retains the old domain together with the natural and
+  multiplicity spaces (Theorem~\ref{thm:parallel-structure}).
+  The classical product cover acts on its natural spaces, and the
+  cubic shears act on the enlarged arguments $X_i\oplus B_i$
+  \cite[Lemma~E.33]{QiaoZhang}. Each adds $O(d)$ matrix dimensions,
+  hence polynomial permutation degree and $O(d^2\log p)$ to the
+  logarithm of the order. Each cover projects back before recursion
+  continues. Recover a coset from its image by lifting the witness and
+  generators and adjoining the kernel. If the kernel acts by translations,
+  first quotient by its displacement image and solve the residual
+  additive equation on return \cite[Lemma~3.6]{QiaoZhang}.
+
+  For the temporary additive extension $M^+\rtimes H$ of \cite[Appendix~D.4]{QiaoZhang},
+  the group law uses vector addition and the given linear action.
+  A graph of a displacement projects injectively. Independent
+  translations lie in the compact spaces of
+  Sections~\ref{sec:classical-operations} and~\ref{sec:quadratic-reduction}.
+  Use their subspace coordinates in larger evaluation arrays.
+  The large coefficient field in Section~\ref{sec:outer-operations}
+  indexes fixed labels of a completed quadratic call, compressed by
+  Lemma~\ref{lem:tensor-compression}. Thus Lemma~\ref{lem:additive-kernel}
+  applies with polylogarithmic kernel rank. No additive layer accumulates
+  in a continuing call. Theorem~\ref{thm:cubic-reduction} now returns
+  the full table isomorphism coset.
+
+  \paragraph{Uniform scheduling.}
+  We build the circuits in four stages, first for quadratic transport,
+  then for ordinary three-tensor comparison, cubic transport, and
+  finally the table reduction. At each stage we substitute the
+  circuits from earlier stages into the local phases that invoke them.
+  We describe how to schedule the recursion within one stage.
+
+  The recursion-tree bounds in \cite[proofs of Propositions~7.8 and~7.11
+  and Theorem~8.9]{QiaoZhang} count all calls made on a given input,
+  including failed branches. For the table reduction we use the grade
+  counts and the small-set recurrence in the proof of
+  Theorem~\ref{thm:cubic-reduction}. Each call creates at most
+  polynomially many local phases across all its branches. Thus we
+  can fix a polynomial bound $P(N)$ on the total number of records,
+  allowing a separate record for each call and each parallel case.
+  Every record has polynomial length and stores the current operation,
+  its data, a parent index, a return slot in the parent, and a table
+  of answers with completion bits. Initially only the root is present.
+
+  In one round every ready record executes its next local phase.
+  Suppose record $i$ requests $c_i$ children, taking $c_i=0$ for
+  unused or waiting records. If $u$ is the first unused index, assign
+  child $j$ of record $i$ the index
+  \[
+       u+\sum_{k<i}c_k+j,\qquad 0\le j<c_i .
+  \]
+  Parallel prefix sums compute these disjoint ranges and the next
+  unused index $u+\sum_i c_i$. Multiplexers route the arguments to
+  the new records. Each completed child sends its answer, including
+  a possible failure, to its own return slot and sets the completion
+  bit. Slots retain their contents until read. A balanced conjunction
+  of the bits for the required answers determines readiness for the
+  next round. In particular, each case can start its fiber as soon
+  as its quotient succeeds. Only the final union waits for all cases.
+
+  Charge allocation to the phase that requests the children and
+  delivery to each child's final phase. All children at a fork are
+  allocated together, and all answers arriving in one round are
+  written concurrently to distinct slots. The phase that combines
+  the answers can therefore start one round after the last child
+  finishes, regardless of the number of children.
+  Immediate returns are included in the parent's local work as in
+  Lemma~\ref{lem:phase-bound}.
+
+  On a fixed input assign level one to phases with no prerequisites
+  and level $1+\max_i j_i$ to a phase whose prerequisites have levels
+  $j_i$. By induction, every phase of level $j$ finishes by round $j$.
+  Indeed, all its inputs have arrived by the end of round $j-1$, and
+  every ready record runs in the next round. The maximum level is
+  the length of a longest chain of dependent phases. By
+  Lemma~\ref{lem:phase-bound} and the phase counts in
+  Theorems~\ref{thm:quotient-transport}, \ref{thm:tensor-schedule}
+  and~\ref{thm:cubic-reduction}, we can fix a bound
+  $R(N)=(1+\log N)^{O(1)}$ on this length for all inputs at scale $N$.
+  We run exactly $R(N)$ rounds, retaining the root answer once available.
+
+  The record indices and counts use $O(\log N)$ bits. Prefix sums,
+  routing and readiness tests on the $P(N)$ records have polynomial
+  size and depth $O((1+\log N)^c)$ for a fixed constant $c$. If
+  $T(N)$ bounds the depth of a local phase, the stage has depth
+  \[
+     O\bigl(R(N)\bigl(T(N)+(1+\log N)^c\bigr)\bigr).
+  \]
+  A logspace machine enumerates rounds, record indices, slots and
+  gates. For variable input lengths it generates all subcircuits up
+  to the polynomial length bound and selects the appropriate output
+  by a multiplexer. Compact sequential computations use uniform
+  bounded-time machine simulation. Induction over the four stages
+  therefore gives logspace-uniform circuits of polynomial size and
+  polylogarithmic depth. The table length is $\Theta(N^2\log N)$,
+  proving the NC bound in the usual input measure.
+\end{proof}

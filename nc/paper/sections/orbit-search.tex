@@ -1,0 +1,125 @@
+% !TeX root = ../main.tex
+\section{Searching a quotient isomorphism coset}\label{sec:orbit}
+An extension over $Q$ consists of a group $E$ and a specified surjection
+$\pi:E\to Q$. In this section its kernel is abelian. Two extensions over $Q$
+are equivalent if an isomorphism of their total groups commutes with the two
+projections. An automorphism $h$ of $Q$ acts on the equivalence classes by
+replacing $\pi$ with $h\pi$. For an extension $X=(E,\pi)$ and $H\le\Aut(Q)$,
+put
+\[
+  H_X=\{h\in H:\text{there is some }u\in\Aut(E)\text{ with }\pi u=h\pi\}.
+\]
+An equivalence from $(E,h\pi)$ to $(E,\pi)$ is exactly an automorphism
+$u$ of $E$ satisfying $\pi u=h\pi$. Hence $H_X$ is the full stabilizer
+of the class of $X$, so the orbit has $[H:H_X]$ elements. A class can be
+stored by a single representative $h$ of a translate of $X$. Equality of
+classes and comparison with a second extension are fixed-quotient lifting
+problems with the identity of $Q$ as the prescribed map between the relabeled
+quotients.
+
+\begin{lemma}[Kernel of the action on the quotient]\label{lem:fixed-kernel}
+  Given $X=(E,\pi)$ with $|E|=N$, one can compute generators in NC for the
+  group of automorphisms $u$ satisfying $\pi u=\pi$.
+\end{lemma}
+\begin{proof}
+  Choose a generating list $z_1,\ldots,z_r$ for $E$ by repeatedly adjoining
+  the least element outside the subgroup already generated. Here $r\le\log_2
+  N$. Subgroup closure from any list is in NC by reachability from the
+  identity in the Cayley graph, using Boolean matrix squaring. For each $i$
+  and each $y\in E$, ask in parallel for a lift fixing $z_1,\ldots,z_{i-1}$
+  and taking $z_i$ to $y$. Theorem~\ref{thm:fixed-quotient} supplies one
+  representative whenever this is possible. At level $i$ these
+  representatives meet every coset of the subgroup also fixing $z_i$ inside
+  the subgroup fixing the preceding elements. The pointwise stabilizer of the
+  whole generating list is trivial. Induction up the stabilizer chain now
+  proves that the union of the lists generates the desired group.
+\end{proof}
+
+For a prescribed quotient isomorphism, a single lift from
+Theorem~\ref{thm:fixed-quotient} and the generators from
+Lemma~\ref{lem:fixed-kernel} give the full lift coset. Indeed, two
+lifts differ on the right by an automorphism over the identity.
+
+\begin{corollary}\label{cor:listed-quotient}
+  Given two table groups with abelian solvable radicals, an
+  isomorphism of their quotients by the radicals, and a complete list
+  of automorphisms of the source quotient, one can compute the full
+  group isomorphism coset in deterministic logspace-uniform NC in
+  the combined input length.
+\end{corollary}
+\begin{proof}
+  Reject unequal group orders. Compute the radicals by the normal-closure tests in
+  Section~\ref{sec:quotient-reduction}. They are characteristic.
+  Compose the supplied map with each listed automorphism, and run
+  the fixed-map test on all the resulting maps in parallel.
+  Reject if no map lifts. Otherwise choose one lift $u$. Adjoin
+  $u^{-1}v$ for each successful lift $v$ to the kernel generators
+  above. Every isomorphism induces one of the tested maps, and all
+  lifts of that map lie in the same coset of the kernel. Thus these
+  elements generate the full source automorphism group.
+\end{proof}
+The list itself may have superpolynomial length in the table order.
+The next result uses only generators of the allowed group.
+
+\begin{theorem}[Orbit search]\label{thm:orbit}
+  Let $X=(E,\pi_X)$ and $Y=(F,\pi_Y)$ be extensions over the same $Q$. Let
+  $H\le\Aut(Q)$ be specified by permutation generators on $Q$. Fix $C$. If
+  $[H:H_X]\le N^C$, there is a deterministic NC algorithm returning the full
+  coset of isomorphisms $E\to F$ whose induced automorphism belongs to $H$.
+  Here $N$ bounds both group orders and the generator input has polynomial
+  size in $N$. Without the promise, the same bounded-size circuit can report
+  overflow.
+\end{theorem}
+\begin{proof}
+  Reject if $|E|\ne |F|$.
+  An automorphism of $Q$ is determined by the images of at most
+  $\log_2|Q|$ generators, so $\log_2|H|\le(\log_2 N)^2$.
+  Apply Corollary~\ref{cor:small-orbit} to $[X]$ with capacity $N^C$.
+  Represent a translate by its quotient permutation and test equality
+  by Theorem~\ref{thm:fixed-quotient} on the relabeled projections.
+  The corollary computes representatives and generators of $H_X$.
+  Compare $Y$ to every orbit entry. A match at $h[X]$ gives a witness
+  $u$ satisfying $\pi_Yu=h\pi_X$. If there is no match, return emptiness.
+  Lift the generators of $H_X$ by the fixed-quotient test and adjoin
+  the kernel generators of Lemma~\ref{lem:fixed-kernel}. They generate
+  the full source stabilizer, since its image on $Q$ is precisely $H_X$.
+  Multiplication by $u$ gives the desired coset.
+\end{proof}
+
+\paragraph{Applying the test along a characteristic series.}
+While the solvable radical is nontrivial, quotient by its last nontrivial
+derived subgroup. This abelian kernel is characteristic, and the table
+operations of Section~\ref{sec:quotient-reduction} compute the chain in at
+most $\log_2 N$ steps. Start with the full coset on the Fitting-free quotient
+from Lemma~\ref{lem:fitting-free}. At each lift identify the quotients by the
+preceding witness and use their full source automorphism group for $H$.
+Reject incompatible kernel types or an empty coset. This gives an NC
+algorithm whenever every source index $[H:H_X]$ along the chain is bounded by
+the same $N^C$ at the original table scale. In the following example this
+bound fails at the lift from $V$
+to $E_B$, after the algorithm reconstructs $V$ from the trivial quotient.
+
+\paragraph{A superpolynomial orbit for a cyclic kernel.}
+Fix an odd prime $p$ and $m\ge1$, let $V=\mathbb F_p^{2m}$, and for a nondegenerate
+alternating form $B$ on $V$ give $E_B=V\times\mathbb F_p$ multiplication
+\[
+  (v,z)(w,t)=(v+w,z+t+\tfrac12 B(v,w)).
+\]
+Bilinearity gives associativity, and the commutator is $(0,B(v,w))$. Thus the
+center and derived subgroup both equal $A=0\times\mathbb F_p$. The canonical
+quotient here is $Q=V$. Fix its ordered coordinates. Any equivalence over the
+identity of $V$ scales $A$ by a nonzero scalar, so the commutator determines
+$B$ up to that scalar. For each alternating $m\times m$ matrix $\Delta$ use the
+form with matrix
+\[
+  B_\Delta=
+  \begin{pmatrix}\Delta&I_m\\-I_m&0
+  \end{pmatrix}.
+\]
+These forms are all pullbacks of $B_0$ by invertible shears
+$(x,y)\mapsto(x,y+\Delta x/2)$. Their common upper-right block forces the scalar to
+be one if two forms are proportional. They therefore give $p^{m(m-1)/2}$
+distinct extension classes in a single $\mathrm{GL}(V)$ orbit. Since
+$N=p^{2m+1}$, this lower bound exceeds $N^C$ for every fixed $C$ as $m$
+grows. It is a lower bound for listing this orbit. The groups in this
+particular family are all isomorphic.

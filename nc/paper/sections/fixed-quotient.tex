@@ -1,0 +1,140 @@
+% !TeX root = ../main.tex
+\section{Lifting a specified quotient isomorphism}
+\label{sec:fixed-quotient}
+
+Grochow and Qiao allow a scalar multiple of a cocycle when they reduce
+fixed-quotient lifting for an elementary abelian kernel to module
+cyclicity~\cite[proof of Theorem~6.11]{GrochowQiao}. We retain the
+scalar as a coordinate and use two principal ideals to detect a lift.
+Reduction of the liftable maps modulo $p$ makes the ideal computations
+small even for kernels of higher exponent.
+
+\begin{theorem}[Fixed-quotient lifting]\label{thm:fixed-quotient}
+Let $G_1,G_2$ be table groups of order $N$ with specified abelian normal
+subgroups $A_1,A_2$. Given an isomorphism $G_1/A_1\to G_2/A_2$ and a
+list of at most $N$ pairs $(g_{1h},g_{2h})\in G_1\times G_2$, one can
+decide in deterministic logspace-uniform $\mathrm{NC}$ whether it lifts
+to an isomorphism $G_1\to G_2$ taking each $g_{1h}$ to $g_{2h}$.
+On acceptance the circuits can output such an isomorphism as a table.
+\end{theorem}
+
+\begin{proof}
+Identify the two quotients with $Q$ using the specified isomorphism.
+Call each prescribed pair $(g_{1h},g_{2h})$ a mark.
+Reject if a marked pair has different images in $Q$. Define a section
+$\sigma_i:Q\to G_i$ by setting $\sigma_i(1)=1$ and taking the
+least-labeled representative of each other coset. Write $A_i$
+additively. Conjugation by $\sigma_i(q)$
+induces the $Q$-action on $A_i$. Let
+\[
+ f_i(q,r)=\sigma_i(q)\sigma_i(r)\sigma_i(qr)^{-1}\in A_i,
+ \qquad g_{ih}=a_{ih}\sigma_i(q_h).
+\]
+In these coordinates the product of $(a,q)$ and $(a',r)$ is
+$(a+q a'+f_i(q,r),qr)$. Each primary component of $A_i$ is
+$Q$-invariant. Thus a lift exists exactly when, for every prime $p$
+dividing $|A_1||A_2|$, its multiplication and marking equations have a
+solution on the two $p$-primary components. Indeed, a kernel
+isomorphism preserves primary components, and component maps and
+cochains with the same map on $Q$ assemble by direct sum. If both
+kernels are trivial the given quotient isomorphism is the answer.
+
+Fix $p$ and use $M_i$ for the $p$-primary component of $A_i$. In the
+rest of this proof $a_{ih}$ and $f_i$ denote their projections to $M_i$.
+Reject if $|M_1|\ne |M_2|$. Write $p^e$ for the larger of their exponents and $\Lambda=\mathbb Z/p^e\mathbb Z$.
+For $i,j\in\{1,2\}$ define $L_{ji}$ to be the module of triples
+$(b,s,t)$ with $b:M_i\to M_j$ a $Q$-equivariant homomorphism,
+$s\in\Lambda$, and $t:Q\to M_j$, satisfying
+\begin{align}
+ b f_i(q,r)-s f_j(q,r)&=t(q)+q t(r)-t(qr)
+                         &&(q,r\in Q),\label{eq:lift-cocycle}\\
+ b a_{ih}+t(q_h)&=s a_{jh} &&(\text{every mark }h).\label{eq:lift-marks}
+\end{align}
+An isomorphism on these components is equivalent to a triple in
+$L_{21}$ with $b$ bijective and $s$ a unit. To see this, divide all
+three entries by $s$ so that the scalar becomes $1$. The map over $Q$
+is then $(a,q)\mapsto(b a+t(q),q)$, and the two displayed equations are
+precisely its multiplication and marking conditions. Conversely,
+restriction to the kernel and evaluation on the section recover the
+triple with scalar $1$ from a lift.
+
+\paragraph{Detecting a unit on a small module.}
+For each triple retain the induced maps $(\bar b,\bar s)$ on
+$M_i/pM_i$ and $\mathbb F_p$ respectively. Let $\mathcal A_{ji}$ be the space
+of such pairs coming from $L_{ji}$. Composition before reduction is
+given by
+\[
+ (b',s',t')\circ(b,s,t)=(b'b,s's,b't+s t').
+\]
+Substitution in \eqref{eq:lift-cocycle} and \eqref{eq:lift-marks}
+verifies both equations, including when either scalar is a nonunit.
+Consequently the four block spaces $\mathcal A_{ji}$ form a unital matrix
+algebra $\mathcal A$ on $V_1\oplus V_2$, where
+$V_i=(M_i/pM_i)\oplus\mathbb F_p$. Each pair acts block diagonally
+inside its block $V_i\to V_j$. The projections $e_i$ onto $V_i$
+belong to $\mathcal A$, since $(1,1,0)\in L_{ii}$.
+
+Test whether the principal right $\mathcal A$-modules $e_1\mathcal A$ and $e_2\mathcal A$ are
+isomorphic. A right module map $e_1\mathcal A\to e_2\mathcal A$ is left multiplication
+by its value $x$ at $e_1$, where $x\in e_2\mathcal A e_1=\mathcal A_{21}$. Thus an
+isomorphism and its inverse give $x\in \mathcal A_{21}$ and $y\in \mathcal A_{12}$
+with $yx=e_1$ and $xy=e_2$. In particular both entries of $x$ are
+invertible on their respective spaces. Choose any triple $(b,s,t)$
+lifting $x$ in $L_{21}$. Since $\bar b$ is surjective,
+$M_2=b(M_1)+pM_2$ and iteration gives $M_2=b(M_1)$.
+The two modules have the same finite order, so $b$ is bijective.
+The condition $\bar s\ne 0$ makes $s$ a unit in $\Lambda$.
+Conversely, any normalized invertible triple gives an inverse triple
+$(b^{-1},1,-b^{-1}t)$ respecting the marks. Reduction yields the
+two inverse module maps. This proves the test.
+
+\paragraph{Constructing the four block spaces.}
+Use the tables themselves as additive coordinates. Parallel trial
+division and powering identify the primary components. To project a
+kernel element to $M_i$, split it as a sum of a $p$-element and an
+element of order prime to $p$, by testing all pairs in parallel.
+Tabulate $pM_i$ by multiplication by $p$ and form the quotient table.
+An $\mathbb F_p$-basis of $M_i/pM_i$ is obtained by adjoining a vector
+outside the current span until it generates the quotient. This takes
+at most $\log_2 N$ table-subgroup closures.
+
+For $L_{ji}$ take one $M_j$-valued variable for every value of $b$
+and $t$, and one $\Lambda$-valued variable for $s$. Write $\mathcal X$ for
+their direct product. The additivity and equivariance defects of $b$
+and the differences in \eqref{eq:lift-cocycle}--\eqref{eq:lift-marks}
+are homomorphisms $\mathcal X\to M_j$ because all coefficients are fixed and every
+operation on a variable is additive. Thus $L_{ji}$ is their joint
+kernel. Represent $\mathcal X$ faithfully by translations on the disjoint
+union of its coordinate tables. For each defect append a fresh copy
+of $M_j$ on which an assignment translates by that defect. On
+generators supported in one input coordinate these permutations are
+computed directly from the tables. There are polynomially many
+coordinates, defects and points, although $|\mathcal X|$ itself can be
+exponential. The pointwise stabilizer of the zero points of the defect
+copies therefore has generators in uniform NC
+\cite[Theorem~1.3]{BabaiLuksSeress}. Reading the images of the input
+zero points recovers the corresponding triples. Their additive span
+is $L_{ji}$, equivalently their $\Lambda$-span.
+
+Project these triple generators to their $(\bar b,\bar s)$ entries
+and choose independent images by parallel prefix ranks. Retain a
+preimage triple for each basis element of $\mathcal A_{ji}$. The dimensions of
+$V_i$ are at most $1+\log_2 N$, so multiplication in $\mathcal A$ and right
+action matrices on the two ideals have descriptions of
+$(1+\log N)^{O(1)}$ bits. Apply the constructive deterministic module
+isomorphism algorithm of Brooksbank and Luks~\cite[Theorem~3.5]{BrooksbankLuks}
+to these matrices over $\mathbb F_p$. It finds maximal isomorphic
+direct summands of the two ideals and constructs a module map that
+restricts to an isomorphism between them. On this compact input the
+field operations take $(1+\log N)^{O(1)}$ sequential bit steps.
+Reject unless the summands exhaust both ideals. Otherwise evaluate
+the map at $e_1$ to get $x$.
+Express $x$ in the retained basis and lift by the same linear
+combination of triples, using integer representatives for the
+$\mathbb F_p$ coefficients. Normalize its scalar and combine the
+maps for all primes to output the required table.
+
+All searches above have polynomial width. The table operations and
+prime-field linear algebra are uniform NC, and the only sequential
+module test runs on the compact algebra $\mathcal A$.
+\end{proof}

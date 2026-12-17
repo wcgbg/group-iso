@@ -4,11 +4,11 @@ on:
   push:
     branches: [main]
     paths:
-      - "lean/**"
+      - "polytime/lean/**"
       - ".github/workflows/lean.yml"
   pull_request:
     paths:
-      - "lean/**"
+      - "polytime/lean/**"
       - ".github/workflows/lean.yml"
   workflow_dispatch:
 
@@ -36,11 +36,11 @@ jobs:
       # repository cache limit, and archiving it would use several more GB of disk.
       - uses: leanprover/lean-action@v1
         with:
-          lake-package-directory: lean
+          lake-package-directory: polytime/lean
           use-github-cache: false
 
       - name: Replay the axiom checks
-        working-directory: lean
+        working-directory: polytime/lean
         run: lake env lean GroupIso/Verification.lean
 
       - name: Report disk usage

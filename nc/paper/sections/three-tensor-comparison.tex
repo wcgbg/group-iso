@@ -1,0 +1,300 @@
+% !TeX root = ../main.tex
+\section{Ordinary three-tensor comparison}\label{sec:outer-operations}
+\subsection{Dependent phases}\label{sec:tensor-schedule}
+Start the ambient comparison with the full product of the three
+general linear groups \cite[Algorithm~8.6, (8.1)]{QiaoZhang}.
+The quadratic summand and denominator then vanish in every continuing
+comparison \cite[Lemma~E.2]{QiaoZhang}. We count a completed auxiliary
+comparison, including coset recovery, as one local phase.
+
+The group reductions G1--G7 of \cite[Algorithm~8.6]{QiaoZhang} compare flag
+grades (G1), solve controlled quadratic cases (G2), reset reference
+dimensions (G3), handle permuted summands and repeated copies
+(G4--G5), and reduce the remaining affine comparison (G6--G7).
+The tensor reductions order the arguments by type (T0), test
+contractions (T1--T2), use a field-valued map (T3), and split
+along a common zero block (T4).
+
+\begin{theorem}
+\label{thm:tensor-schedule}
+For two ordinary three-tensors over $\mathbb F_{p^e}$ of format
+$n_1\times n_2\times n_3$, let $d_{\mathrm{ord}}=2e(n_1+n_2+n_3)$.
+This is the parameter $d$ of \cite[Theorem~8.9]{QiaoZhang}.
+Counting each completed local operation of \cite[(8.15)]{QiaoZhang}
+as one phase, the ambient comparison has a schedule with
+$(d_{\mathrm{ord}}+\log p+1)^{O(1)}$ dependent phases. Its recursive calls and their
+local operations are those of the original computation.
+\end{theorem}
+
+\begin{proof}
+Measure argument dimensions over $\mathbb F_p$.
+Use the accounting tree of Lemma~\ref{lem:phase-bound}.
+In step G4, all pair comparisons are independent. For a source summand
+$U_\nu$ and a target summand $U_\omega$, the child input in \cite[(8.8)]{QiaoZhang}
+depends only on the parent's two tensors and affine data, the stabilizer of $U_\nu$ in
+the parent group, and one element taking $U_\nu$ to $U_\omega$.
+Combine the pair answers by the subset recurrence of
+\cite[Lemma~E.5]{QiaoZhang}. In this recurrence, a state at $J$ uses only states at $J\setminus\{\omega\}$
+and the pair answers. For $s$ summands the combination takes $s$ successive stages,
+one per subset size. We count the entire combination as one local
+phase. If intersections and unions at one stage take depth $T(N)$,
+this phase has depth $O(sT(N))$. In the calls of
+Lemma~\ref{lem:ordinary-reduction}, $s=O(d)$ because the summands
+are nonzero, and $T(N)=(1+\log N)^{O(1)}$ by the quadratic
+intersection algorithm below.
+
+Assign a nonterminal comparison with current argument spaces
+$A_1,A_2,A_3$ the positive integer weight
+\[
+                         w_* = \prod_{i=1}^3 \dim_{\mathbb F_p} A_i .
+\]
+We bound the sum of weights retained at any level. In G1 the children
+of one flag decomposition have weights summing to at most $w_*$, as in
+the proof of \cite[Lemma~E.23(i)]{QiaoZhang}. In T4(c), put $a_i=\dim A_i$,
+$x=\dim X$, and $y=\dim Y$ for the common zero block
+$A_1\times X\times Y$. The three children in \cite[(8.13)--(8.14)]{QiaoZhang} have total
+weight
+\[
+  a_1\big((a_2-x)y+x(a_3-y)+(a_2-x)(a_3-y)\big)
+                  = w_*-a_1xy .
+\]
+At G4 the accounting tree retains at most one pair. At every remaining
+step, the alternatives in \cite[(8.15) and Lemma~E.21]{QiaoZhang} give either a local
+completion or at most one retained tensor child. Each argument of this
+child has dimension at most its previous dimension, up to reordering.
+G5 can enlarge the value space but does not enlarge any argument.
+Consequently there are at most $d_{\mathrm{ord}}^3$ positive-weight vertices at each
+level. Zero argument spaces give immediate local returns by \cite[Lemma~E.2]{QiaoZhang}
+and can be charged to the parent.
+
+Fix Qiao and Zhang's candidate choices to agree with the retained child at
+every candidate fork, extending the choices arbitrarily elsewhere. Their
+retained tree keeps all successive comparisons and all G4 pairs. Deleting the
+other G4 pairs gives our accounting subtree, so every path considered here is
+covered by their path bound. The width estimate above is for this subtree.
+
+Along a path, the number of comparisons and input updates between
+reference dimension changes is polynomial in
+$d_{\mathrm{ord}}$ and $\log p$ \cite[Lemma~8.7(i),(iii)]{QiaoZhang}.
+The reset estimate in the proof of \cite[Theorem~8.9]{QiaoZhang} gives
+$O(1+\log(d_{\mathrm{ord}}+1))$ such portions per path. Thus the number of levels is
+polynomial in $d_{\mathrm{ord}}+\log p+1$. Multiplying the level and width bounds
+counts every retained positive-weight vertex. The number of local
+invocations before, between, and after its children is bounded by a
+polynomial in $d_{\mathrm{ord}}+1$ per vertex. In particular G1 has at most $d_{\mathrm{ord}}^3$
+trilinear grades. Apply Lemma~\ref{lem:phase-bound} with root
+weight at most $d_{\mathrm{ord}}^3$ to obtain the phase bound.
+\end{proof}
+
+\subsection{Local operations}
+The cubic algorithm calls the ordinary comparison over the prime
+field \cite[Lemma~E.33]{QiaoZhang}. In this subsection $d$ denotes
+the sum of the three argument dimensions over $\mathbb F_p$, so
+$d_{\mathrm{ord}}=2d$. This sum is at most a constant times the
+dimension budget of the enclosing cubic instance.
+
+\begin{lemma}\label{lem:ordinary-reduction}
+Given two ordinary three-tensors over $\mathbb F_p$ and generators
+of a subgroup of the product of the three general linear groups,
+let $d$ be the total argument dimension. Suppose
+$(1+d)\log p=O(1+\log N)$ and the input has $N^{O(1)}$ bits.
+Deterministic logspace-uniform circuits of size $N^{O(1)}$ and depth
+$(1+\log N)^{O(1)}$ report emptiness or return a witness in the
+subgroup and generators of the full source stabilizer in it.
+\end{lemma}
+\begin{proof}
+We parallelize \cite[Algorithm~8.6 and Appendices~E.1--E.2]{QiaoZhang}
+without changing its recursive comparisons. The original acting group is a
+matrix subgroup, faithful on the original arguments, and its logarithmic
+order is $O(d^2\log p)$. Use Lemma~\ref{lem:short-lifts} both to evaluate
+actions on returned witnesses and to express child witnesses afresh in the
+parent generators. Each recursive input stores restricted matrices or explicit induced
+actions. We store the resulting tensor entries without their calculation
+histories. At every continuing call the
+ambient trilinear space has dimension $O(d^3)$ and the value module
+is trivial \cite[Lemmas~E.2 and~E.23(iv)]{QiaoZhang}. We detail how to perform the local
+work, including two computations for which the stated sequential runtime
+alone would be insufficient.
+
+\paragraph{Current and faithful actions (G1--G3).}
+At G1 apply Theorem~\ref{thm:parallel-structure} to the image of the
+current subgroup on the \emph{current} arguments. These can be proper
+subquotients. Keep the faithful action on the original arguments for
+group computations. Lift image generators by words evaluated in that
+faithful action and include the projection kernel when taking
+preimages. Inclusions, intersections and quotient coordinates for each flag
+grade \cite[Lemma~E.1]{QiaoZhang} are explicit linear maps. G2 substitutes the natural or
+controlled presentations of the small actions and invokes controlled
+quadratic transport \cite[Lemma~E.3]{QiaoZhang}. G3 changes the reference dimensions.
+
+\paragraph{Permuted summands (G4).}
+Use the pair transporters concurrently as in
+Section~\ref{sec:tensor-schedule}. Intersections needed at a subset state are
+intersections of two cosets in the original faithful matrix group. For two
+such cosets $uG_1,vG_2$ in $\mathrm{GL}(W)$ solve the quadratic equation
+\[
+      g_1 I g_2^{-1}=u^{-1}v,\qquad (g_1,g_2)\in G_1\times G_2,
+\]
+as in \cite[Theorem~7.3]{QiaoZhang}, using
+Theorem~\ref{thm:quotient-transport} for the NC implementation.
+Project to the first coordinate and multiply the witness by $u$ on
+the left. Indeed, the equation is equivalent to $ug_1=vg_2$, and
+the source stabilizer projects onto $G_1\cap G_2$. The two copies of $W$ have
+total dimension $O(d)$. Subset states with the same cardinality are
+independent, and their number is at most $2^{O(d)}$. At each union choose a
+witness and compress the generators by prefix membership
+(Lemma~\ref{lem:short-lifts}).
+
+\paragraph{Repeated copies (G5).}
+The field-factor cover acts on the ordered multiplicity basis. Its orbit has
+size $p^{O(d)}$ by \cite[Lemma~E.6]{QiaoZhang}. Corollary~\ref{cor:small-orbit} computes its
+representatives and stabilizer in the cover. Project these to the original
+group. Restriction and the change to tuple-valued tensors then use coordinate
+maps.
+
+\paragraph{Affine comparisons (G6--G7).}
+G6 \cite[Lemma~E.7]{QiaoZhang} solves intertwining and change-of-origin equations on the
+actual generator matrices, using only kernel/image operations in the
+displayed actions, Hom spaces and linear equations. At G7 the two direct
+reductions of \cite[Lemma~E.8]{QiaoZhang} and the parameter separation in \cite[Lemma~E.9]{QiaoZhang} take
+pullbacks and solve controlled quadratic equations, within the size bounds
+verified at each call by \cite[Propositions~8.4 and~8.5]{QiaoZhang}. The additional
+observation tests of \cite[Lemmas~E.10--E.21]{QiaoZhang}, and their ordinary counterparts
+T0--T4, are treated next.
+
+\paragraph{Contractions and field quotients.}
+Try a vector or a tuple of marks by running all its trials in parallel. In
+the projected cases a mark consists of at most two vectors or a vector and
+covector, and at most three marks are tested together \cite[Lemmas~E.16--E.21]{QiaoZhang}.
+T1--T2 use the lists of \cite[Lemmas~E.24--E.27]{QiaoZhang}. These lists have length
+$p^{O(d)}$. Their coordinate projections and contraction matrices use linear
+algebra. Transport of a chosen mark uses its explicit orbit. Comparison of
+its operator tuple, including any fixed scalar denominator, is a controlled
+quadratic call.
+
+\paragraph{The tuple test (T2).}
+Keep the structural threshold of \cite[Algorithm~8.6]{QiaoZhang} fixed throughout
+this test. For each tensor and each tuple of one to three vectors, compute
+its joint contraction stabilizer inside the pointwise tuple stabilizer by
+quadratic transport. Apply Theorem~\ref{thm:parallel-structure} under that
+subgroup and test whether, for some $k$, all natural factors from $A_k$ have
+dimension at most $63\dim A_k/64$. All tuples run concurrently. If only one
+tensor passes, reject. If both pass, use the first passing source tuple and
+compare all its possible images. If both fail, the large field quotients
+needed in T3 exist by \cite[Lemmas~E.25--E.26]{QiaoZhang}. Construct them by the algebra computation below.
+
+\paragraph{Projected contractions (G7).}
+When the test calls for a tuple without a large field quotient,
+compute all predicates and pick the first passing tuple. The progress bound for
+this branch follows from \cite[Lemma~E.12]{QiaoZhang}. The large-annihilator test
+computes the field factors of the semisimple quotient of the operator algebra
+and the annihilator of each quotient kernel. Form the algebra by matrix-span
+closure and use Lemma~\ref{lem:represented-algebra} in place of \cite[Lemma~3.2]{QiaoZhang},
+on a space of dimension $O(d)$. In the absence of such a quotient, the bound
+on subsequent constituents is used to count the recursion. The algorithm
+takes the tuple branch and recomputes structural coordinates on the new
+subgroup. Thus no indecomposable decomposition of a larger tensor-product
+module is needed for this decision. When a quotient is found, its actual map
+on the operator generators yields the requested quotient values.
+
+\paragraph{A potentially large coefficient field.}
+We give the depth bound for the construction in \cite[Lemma~E.14]{QiaoZhang}, also used in
+the smaller field case of \cite[Lemma~E.28]{QiaoZhang}. Write $F$ for the common scalar
+field, $f=[F:\mathbb F_p]$, and $a$ for the dimension over $F$ of the space
+on which the operators act, with $fa=O(d)$. For each singleton, pair or
+triple of marks the specified quotient field has degree at most $a$ over $F$.
+The common extension has degree $E$ equal to the least common multiple of the
+singleton degrees. By \cite[Lemma~E.14]{QiaoZhang}, $E\le\exp(O(a))$. In particular
+its coordinate vectors can have polynomial length in $N$. Iterating $E$ times
+in series would exceed the bound.
+
+\paragraph{Field construction and arithmetic.}
+Recover the maximal prime-power divisors $k_\ell$ of $E$ from
+the singleton degrees by parallel divisibility tests on integers up
+to $a$. Let $\mathcal P$ be the set of prime divisors of $E$.
+For each $\ell\in\mathcal P$, let $v_\ell(E)$ denote its exponent in $E$. Set
+\[
+ k_\ell=\ell^{v_\ell(E)},\qquad
+ E=\prod_{\ell\in\mathcal P}k_\ell,\qquad
+ K=\bigotimes_{\ell\in\mathcal P} K_\ell,
+ \qquad [K_\ell:F]=k_\ell.
+\]
+Here the tensor product is taken over $F$, and $K=F$ for $E=1$.
+For each $k=k_\ell\le a$ build $K_\ell$ by testing all monic
+polynomials of degree $k$ over $F$ in parallel. Use the common coordinates of
+$F$ on both sides, choose the least irreducible polynomial in coefficient
+order for each $k$, and take power bases in increasing order of $k$. Both
+comparisons thus use the identical tensor basis. There are at most $p^{fa}$
+choices. Irreducibility is testable by modular powering and polynomial gcd in
+polynomial time in $a,f,\log p$, using the factorization of $k$. The tensor
+product of these fields over $F$ is a field $K$ because their degrees are
+pairwise coprime. Its multiplication coefficients in the tensor basis are
+products of the small factors' structure constants. Therefore each can be
+computed separately, and a product in $K$ uses balanced sums over
+polynomially many coordinates. For a Frobenius power with exponent index $u$,
+act on each elementary tensor factorwise. In the degree-$k$ factor raise to
+$p^{u\bmod fk}$, and on its coefficient use $u\bmod f$. Thus even an index of
+size $fE$ needs only small-field powers and parallel coordinate sums.
+
+\paragraph{Compatible embeddings.}
+For each quotient degree $k'\mid E$ needed by \cite[Lemma~E.14]{QiaoZhang} ($k'\le a$),
+tensor the unique subfields of relative degrees $\gcd(k,k')$ in the
+respective factors. Their coprime degrees multiply to $k'$, giving the
+required subfield of $K$. Find each small-factor subfield by its Frobenius
+fixed-space equations. The tensor basis then lists just $p^{fk'}$ possible
+images of an algebra generator of the quotient field. Test its defining
+polynomial on these elements in parallel. Find a generator by trying every
+element in the source
+field and checking whether its powers span the field over $F$. The
+compatibility corrections in \cite[Lemma~E.14]{QiaoZhang} compare embeddings under at most
+$a$ choices of a relative Frobenius exponent for each pair, then solve the
+congruences prime by prime using the triple compatibility in that lemma. Each
+congruence has a modulus dividing $E$ and $\log E=O(a)$. These corrections
+and reductions of the field values modulo $F$ use ordinary integer and
+finite-field linear algebra.
+
+\paragraph{Transport of field values.}
+In \cite[Lemma~E.15]{QiaoZhang} we try all pairs of a Frobenius power and a
+multiplier concurrently. There are at most $fE(|F|-1)$ pairs. The possibly
+large field coordinates are fixed labels in the quadratic comparisons, to
+which Lemma~\ref{lem:tensor-compression} applies. A nonzero proper kernel of
+the field-value map is compared using the injective-frame
+reduction of \cite[Corollary~7.10]{QiaoZhang} and Theorem~\ref{thm:quotient-transport}. For
+an injective map complete the remaining quadratic comparison under its
+returned stabilizer before reunion. The case of vanishing values in \cite[Lemmas~E.17--E.18]{QiaoZhang} uses linear algebra to extract the scalar parameter
+functions from their values on the marks. Thus large field arrays occur only
+inside a completed local operation.
+
+\paragraph{Canonical subspaces.}
+The algorithms in \cite[Lemmas~E.19--E.20 and~E.30--E.31]{QiaoZhang}
+use the smallest maximum-deficiency
+subspace for a matrix space $\mathcal B\le\operatorname{Hom}(U,W)$. The
+matrices at these calls have compact coordinate size. In T4 the domain is the
+second argument and the space is spanned by contractions on a basis of the
+first argument. In the large-unpaired-argument case of \cite[Lemma~E.20]{QiaoZhang} the
+pencil adjoins the pairing value, and depends linearly on the contraction
+vector. In either case one may restrict the codomain to the span of the basis
+matrices applied to basis vectors of $U$. Its dimension is at most
+$\dim\mathcal B\cdot\dim U$, and this restriction preserves all deficiencies.
+Over a sufficiently large field the constructive noncommutative-rank
+algorithm takes a polynomial number of arithmetic operations on the padded
+dimensions \cite[Theorem~1.5]{IQS}. Use the minimum-witness construction as
+in \cite[Lemma~E.19]{QiaoZhang}. For a field below the polynomial size threshold, the
+small-field construction and descent in \cite[Corollary~1.7]{IQS} have
+polynomial cost in the compact dimensions and the field size, now also
+polynomial in the dimensions. For a large field the operations on $O(\log
+N)$-bit field elements each take polynomial time in $\log N$. Thus the sequential computation of \cite{IQS} takes
+$(1+\log N)^{O(1)}$ bit steps here. A logspace-uniform circuit
+simulates those steps on the compact input. A resulting subspace is compared
+using controlled quadratic transport on an injective frame, as in \cite[Corollary~7.10]{QiaoZhang}. The successive restrictions in T4 itself have already been
+counted in Theorem~\ref{thm:tensor-schedule}.
+
+Start from the full product of general linear groups as in \cite[(8.1)]{QiaoZhang}, so the cases
+above are exhaustive by \cite[Propositions~8.4--8.5]{QiaoZhang}. Intersect the resulting
+ambient transporter with the prescribed subgroup by the same quadratic
+intersection as in G4, on two copies of the original block-diagonal space.
+Theorem~\ref{thm:tensor-schedule} bounds the dependent local phases, and the
+proof of \cite[Theorem~8.9]{QiaoZhang} bounds the number of calls
+created by the recursion by $p^{O(d)}$ times a polynomial in input length. The polynomial-size
+processor pool in Section~\ref{sec:assembly} implements the schedule.
+\end{proof}

@@ -1,0 +1,226 @@
+% !TeX root = ../main.tex
+\section{Affine transporters on quotient tensor modules}
+\label{sec:quadratic-reduction}
+
+The basic quadratic and cubic problems of Section~\ref{sec:interface}
+allow at most two and three active factors per summand, respectively.
+In the controlled quadratic problem, fix a constant $r\ge2$ and write
+$H$ for the acting group. A summand with $r_{\mathrm{ctrl}}$ controlled arguments and
+$r_{\mathrm{act}}$ active factors has the form
+\[
+  \operatorname{Hom}_{\mathbb F_p}
+  \left(\bigotimes_{j=1}^{r_{\mathrm{ctrl}}} E_j,\
+        \bigotimes_{k=1}^{r_{\mathrm{act}}} V'_k\right),
+  \qquad r_{\mathrm{ctrl}}+r_{\mathrm{act}}\le r,\quad
+  r_{\mathrm{act}}\le2 .
+\]
+Each $V'_k$ is an active factor as in Section~\ref{sec:interface}.
+A \emph{controlled argument} $E_j$ is a module from a common list
+(the \emph{catalog}) or the dual of a listed module. The catalog consists of modules
+with specified direct summands permuted by $H$ and semilinear lines
+over extension fields, on which each generator acts by a scalar
+times a Frobenius power. The catalog has total prime-field dimension
+$O_r(d)$, counting each entry once. Each summand stabilizer induces
+a group of order $p^{O_r(d)}$ on that summand. Every nonalternating
+simple section of the joint catalog image has order at most the fixed
+threshold $p^{C_*d}$ of \cite[Definitions~20--23]{QiaoZhang}.
+Here $d$ includes the allowance for the catalog and $C_*$ is fixed
+at the root. An evaluation argument contributes its dual in the
+tensor presentation.
+
+\begin{theorem}[Reduction for quotient tensor transport]
+\label{thm:quotient-transport}
+Consider a basic quadratic, controlled quadratic or cubic instance of
+\cite[Definitions~17, 23 and~25]{QiaoZhang} with fixed position bound
+$r$, explicit coordinates, generator actions and quotient maps.
+Suppose the input has $N^{O(1)}$ bits and $(1+d)\log p=O(1+\log N)$.
+The acting group $H$ and temporary covers must have logarithmic order
+$(1+\log N)^{O(1)}$ and a faithful permutation representation of
+degree $N^{O(1)}$ or an additive extension representation satisfying
+Lemma~\ref{lem:additive-kernel}.
+
+For both quadratic problems, deterministic logspace-uniform circuits
+of size $N^{O(1)}$ and depth $(1+\log N)^{O(1)}$ report emptiness or
+return a witness and generators of the source stabilizer in $H$.
+The cubic problem has the same bounds given an NC solver returning
+the same coset information for ordinary three-tensor comparison
+under a prescribed matrix subgroup on spaces of total prime-field
+dimension $O(d)$.
+\end{theorem}
+
+\begin{proof}
+Use prefix membership (Lemmas~\ref{lem:short-lifts}
+and~\ref{lem:additive-kernel}) to retain at most $\log_2|H|$ generators
+before applying Lemma~\ref{lem:tensor-compression} to $W=L/P$. The
+controlled arguments in \cite[Definition~23]{QiaoZhang} are modules and duals in
+the given catalog, with at most $r$ occurrences per labeled summand. Thus the sum of the
+dimensions of their distinct tensor patterns is polynomial in $d+1$.
+Field twists, if listed separately, have at most the respective field
+degrees as periods. The compressed quotient, its ambient coordinate
+space, and the number of retained labels now all have size
+$(1+\log N)^{O(1)}$. This preprocessing is linear algebra on matrices of
+size $N^{O(1)}$.
+
+\paragraph{Recursive steps and depth.}
+We follow \cite[Algorithm~7.6 and Proposition~7.11]{QiaoZhang}.
+Step R1 compares successive grades of invariant flags. R2 identifies
+primitive blocks and converts eligible factors to auxiliary modules.
+R3 divides permuted summands into two sets and tries the possible
+images of one set. R4 handles the remaining classical action.
+Use the current quotient dimension as the weight in
+Lemma~\ref{lem:phase-bound}. In each coset case the quotient and
+fiber dimensions add to the parent dimension. Completing a
+positive-dimensional quotient leaves a strictly smaller fiber.
+Thus if $m$ is the dimension of the compressed root quotient,
+each level of the retained tree has at most $m$ positive vertices.
+If $m=0$, the compressed comparison returns the whole group.
+If $d=0$, the linear action is trivial, so we solve the additive
+equation directly as in Section~\ref{sec:group-operations}.
+
+Write $b$ for the number of selected summand indices across the
+$r$ positions, including fixed symbols, and $v$ for the total
+dimension of the distinct active factors. Use the exponent
+$B=b+\lambda v$ from \cite[proof of Proposition~7.8, (7.8)]{QiaoZhang},
+with initial value $B_0=O_r(d+1)$. The indices count the summands
+in the stored presentation. Restricting the group can refine its
+orbits on those indices but preserves the index set. A conversion
+of active dimension $c>0$ can add at most $a_r c$ indices while
+removing $c$ active dimensions \cite[(D.10)]{QiaoZhang}. Thus
+$B'-B\le-(\lambda-a_r)c<0$ for the fixed integer $\lambda>a_r$.
+A division leaves at most $\gamma_r b$ indices in either child,
+where $\gamma_r<1$ \cite[Lemma~D.4]{QiaoZhang}. Evaluating on the
+selected summands leaves their indices unchanged. Flag quotients and
+fibers inherit the remaining indices and active factors, so neither
+$B$ nor the current quotient dimension increases along a path.
+
+There are at most $1+B_0+m$ intervals on which both parameters
+stay constant. Within each interval $b$ and $v$ are individually
+constant, since no conversion or division occurs. Every proper
+restriction at least halves the subgroup order, giving at most
+$\log_2|H|$ such restrictions per interval.
+
+We need the flag count in the \emph{proof} of \cite[Lemma~D.6]{QiaoZhang} because
+the explicit input length itself may be polynomial in $N$. Let $k$
+be the number of labels retained by compression. By \cite[Lemma~7.7 and (D.11)]{QiaoZhang}, the dimension of each subsequent tensor presentation
+is bounded by $k$ times a fixed polynomial in $d+1$, including the
+pullbacks of \cite[Section~D.6]{QiaoZhang}. For a fixed subgroup in one interval,
+each active factor has at most $O_r(d)$ composition grades. There
+are at most $k(1+O_r(d))^r$ tuples of grade choices over the
+retained labels, counting a missing factor as one choice. The
+reuse rule in \cite[Lemma~D.6]{QiaoZhang} carries completed flag positions through
+coordinate changes. Once a grade is simple, taking subquotients
+of sums of such grades requires no new composition flags for that
+subgroup. Thus the number $s$ of successive preparation steps
+between subgroup changes is polynomial in $k$ and $d+1$.
+
+The full evaluation tables of \cite[Sections~D.1--D.4]{QiaoZhang} may have
+$p^{O_r(d)}$ rows. We construct them in parallel for linear maps,
+intersections, quotient coordinates, and rank tests. Neither their
+rows nor points of the external permutation domain index flag
+positions. The resulting path length is at most
+\[
+ O\big((1+B_0+m)(1+\log_2|H|)(1+s)\big)=(1+\log N)^{O(1)}.
+\]
+A call processes at most polynomially many flag positions in $k$
+and $d+1$, including immediate returns, and combines all parallel
+cases in one local phase. Lemma~\ref{lem:phase-bound} with $w=m$
+therefore gives $(1+\log N)^{O(1)}$ dependent local phases.
+
+\paragraph{Group operations.}
+Use Theorem~\ref{thm:parallel-structure} for the structural coordinates. For
+an orbit on an explicitly indexed domain of size
+$N^{O(1)}$, use reachability squaring with orbit representatives and
+Schreier generators. For a small-index enumeration in a visible image apply
+Corollary~\ref{cor:small-orbit} with coset equality. The needed
+small-index enumerations in R3 and R4 are actions on subsets or on
+quotients of the visible images. The subset universe has at most $2^b$
+points, and the quotient orbit sizes in R4 are $p^{O(d)}$ by
+\cite[Lemma~7.5 and Section~D.6]{QiaoZhang}. Image kernels, additive translations
+and their lifts use Lemma~\ref{lem:additive-kernel}, the pointwise
+stabilizer of an explicit action, and the corrections of \cite[Lemma~3.6]{QiaoZhang}.
+Witnesses and generators must carry new words in the current
+generators as in Lemma~\ref{lem:short-lifts}, so that their affine
+actions can be evaluated in parallel. Polynomial word length alone would allow sequential evaluation
+to take polynomial depth.
+
+\paragraph{Quadratic terminal comparison.}
+The five steps of \cite[Appendix~D.5.1]{QiaoZhang} embed the
+quotient into a classical target (C1), remove projected translations
+(C2), solve simultaneous matrix and form equations (C3), impose the
+characters defining the derived groups (C4), and solve the remaining
+affine fiber (C5).
+
+For C1 and C2 use Lemma~\ref{lem:compact-classical-targets} and
+solve a linear system on the full classical product. The dimensions
+are polynomial in the compact input length by
+\cite[Appendix~C.5.1]{QiaoZhang}. For C3, use
+\cite[Lemma~6.7]{QiaoZhang} to accumulate the
+common scalar eigenspaces of operators on each matrix block.
+Process one operator per stage. The surviving nonzero eigenspaces
+form a direct sum, so their number is at most the dimension of the
+block's matrix space. At each stage
+test every scalar in its field in parallel. Each field has size at
+most $p^{O(d)}$, and there are at most $4^{O(d)}$ joint shift choices
+by \cite[Lemma~6.7]{QiaoZhang}. For each surviving choice, impose the augmented matrix
+and polar-form equations by Lemma~\ref{lem:compact-congruence}. The zero-polar
+correction in characteristic two has an invariant flag with at most
+the compact coordinate dimension many grades, each of dimension $O(d)$.
+Process the grades in succession by explicit point transport on
+at most $p^{O(d)}$ points per grade \cite[Proposition~4.5]{QiaoZhang}. Additive residual constraints
+use \cite[Lemma~3.1]{QiaoZhang} with the kernel computation of
+Section~\ref{sec:group-operations}. Step C4 restricts the answer
+to the derived groups. The defining characters in \cite[Lemma~6.8]{QiaoZhang} use determinants, rank parity, and
+square tests. Finite-field square tests can enumerate the field, and
+the combined character image has size $p^{O(d)}$. Filter the cosets
+in this image and combine them before C5, which solves
+the remaining affine fiber by a degree-one flag comparison. This proves the terminal bound
+including its stabilizer output. For controlled arguments, first remove
+kernel translations as in \cite[Section~D.6]{QiaoZhang}. The classical group then
+fixes the selected auxiliary arguments. Expansion in their bases yields the
+same quadratic local problem, with only polynomially many compact
+coordinates since $r$ is fixed.
+
+\paragraph{Cubic terminal comparison.}
+Use \cite[Section~E.3.1]{QiaoZhang} at a terminal step. After removing
+translations, compute the algebra on the quotient by matrix-span
+closure. The algorithm of \cite[Lemma~3.2]{QiaoZhang} computes
+its radical deterministically in time
+polynomial in the coordinate input length and $\log p$. On the compact
+coordinates even this sequential computation has $(1+\log N)^{O(1)}$ depth.
+The semisimple head $M$ has positive dimension whenever the
+translation quotient is nonzero. Let $D$ be the full classical
+product on the cover. The targets $C_j$ of \cite[Lemma~E.34]{QiaoZhang} are indexed by
+triples of natural modules, duals, and field twists. Their dimensions
+and number are polynomial in $d+1$. Since $\dim M\le m$, the number
+of basis maps is bounded by
+\[
+ \sum_j\dim\operatorname{Hom}_D(M,C_j)
+ \le \dim M\sum_j\dim C_j=(1+\log N)^{O(1)}.
+\]
+For every basis map $f:M\to C_j$, compute a change of origin $\xi_f$
+by solving $f(c_M(g))=g \xi_f-\xi_f$ on generators $g$ of $D$, where
+$c_M$ is the induced cocycle. Solve all these systems before any
+subgroup restriction. The vanishing $H^1(D,C_j)=0$ guarantees
+solutions on $D$, and the resulting identities persist on all
+returned stabilizers. As in \cite[Section~E.3.1]{QiaoZhang}, impose the basis-map
+conditions successively using the preceding witness and full
+stabilizer. The reduction in \cite[Lemma~E.33]{QiaoZhang} realizes each
+condition as an ordinary three-tensor
+transporter by adding shears on enlarged arguments of total dimension
+$O(d)$. The shears have a basis of size $O(d^2)$, and their actual
+action in the augmented representation is explicit. Apply the
+additional prescribed-subgroup interface and restore the original
+preimages. The construction in \cite[Lemma~E.36]{QiaoZhang} realizes the
+remaining semisimple low-degree
+part using polynomially many copies of a degree-two tensor module,
+so the quadratic algorithm applies. All classical cosets complete
+before reunion. Only one smaller fiber then returns to the cubic
+recursion with its direction reduced by at least $\dim M$. This is the unary
+decrease counted above.
+
+Finally, the estimates in \cite[Propositions~7.8 and~7.11]{QiaoZhang} bound the number of calls in the
+full computation by $p^{O_r(d)}$ times a fixed polynomial in the
+original input length, hence by $N^{O(1)}$. Each call has polynomial local
+work. The uniform scheduling argument
+in Section~\ref{sec:assembly} applies to this realized call tree.
+\end{proof}
