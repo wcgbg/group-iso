@@ -1,0 +1,532 @@
+% !TeX root = ../main.tex
+\section{Transporters and group computations}\label{sec:group-computations}
+
+\subsection{The transporter problem and size bounds}\label{sec:interface}
+We use base-two logarithms unless a base is specified. Throughout,
+NC means deterministic logspace-uniform Boolean circuits of bounded
+fan-in, polynomial size and polylogarithmic depth. At scale $N\ge2$
+these bounds are $N^{O(1)}$ and $(1+\log N)^{O(1)}$, respectively.
+We require the prime $p$ and total active dimension $d$ to satisfy
+\begin{equation}\label{eq:scale}
+  (1+d)\log p=O(1+\log N).
+\end{equation}
+Thus $p$ is polynomially bounded even when $d=0$. In the table
+reduction $p$ divides a kernel order and $p\le N$.
+
+\paragraph{Cubic transporter.}
+Let $V_1,\ldots,V_s$ be based $\mathbb F_p$-spaces with
+$d=\sum_i\dim V_i$. A group $\Gamma$ is given by permutation
+generators on an explicit domain of polynomial size in $N$, with
+$\log|\Gamma|=(1+\log N)^{O(1)}$. Each generator has a specified matrix
+on each $V_i$ defining a group action, possibly with a kernel.
+An \emph{active factor} is a space $V_i$, its dual, or a specified
+Frobenius twist of either. A twist applies a power of Frobenius to the action
+matrices over the specified defining field before restriction of
+scalars to $\mathbb F_p$. Let $Z$ be an explicit direct sum of tensor
+products of at most three active factors each. Repetitions are allowed,
+the empty product is $\mathbb F_p$, and $\Gamma$ fixes the summand
+labels. For invariant subspaces $P\le L\le Z$, put $W=L/P$.
+Write $\rho_g$ for the induced matrix of $g$ on $W$. Given translations
+$c_g$ on the generators, we assume the maps
+\[
+             \alpha_g(w)=\rho_g w+c_g
+\]
+define an action on $W$. We require the cocycle identity
+$c_{gh}=c_g+\rho_g c_h$ only in $W$. Given $x,y\in W$, return
+emptiness or a witness $u$ and generators of the source stabilizer
+$\Gamma_x$ representing
+\[
+           \{g\in\Gamma:\alpha_g(x)=y\}=u\Gamma_x .
+\]
+All output elements are permutations on the original domain.
+All input data, including matrices for the subquotient, have total
+bit length polynomial in $N$. This is the part of
+\cite[Definition~25]{QiaoZhang} needed in
+Section~\ref{sec:quotient-reduction}.
+
+The basic quadratic problem allows at most two active factors per summand.
+The controlled version also permits auxiliary evaluation arguments,
+defined in Section~\ref{sec:quadratic-reduction}. A compact numerical
+description has $(1+\log N)^{O(1)}$ bits. Permutations, word programs,
+cochain tables and evaluation arrays may be larger.
+
+\paragraph{Internal group representations.}
+A \emph{visible} group is given faithfully by permutations on an
+explicit domain. Internal calls may also use a group $H$ projecting
+onto a visible group through a constant number of elementary abelian
+extensions. A \emph{symbolic} kernel is stored by additive vector
+coordinates, with the operations in Lemma~\ref{lem:additive-kernel}.
+The generator actions determine the linear parts and translations
+of all elements of $H$. Since kernel elements can act by nonzero
+translations, the algorithm must return elements of $H$ in the
+original encoding.
+
+\paragraph{Uniformity of the subroutines.}
+We implement the permutation algorithms of Babai, Luks, and
+Seress~\cite{BabaiLuksSeress} and the code and coset algorithms of
+Grochow, Johnson, and Levet~\cite{GJL} in logspace-uniform NC.
+Polynomially many processors run a fixed program for polylogarithmically
+many steps. A logspace machine indexes processors, time steps, and
+memory locations. A multiplexer over the polynomially many locations
+implements a read from an input-dependent address. Processor order
+resolves concurrent writes.
+
+For finite-field rank we use
+Mulmuley's reduction~\cite{Mulmuley} with logspace-uniform
+characteristic-polynomial circuits. The row, column, and coefficient
+indices in the reduction have polynomial ranges. Field arithmetic
+uses explicit prime-field coordinates. We run the deterministic
+algorithm of Ivanyos, Qiao, and Subrahmanyam~\cite{IQS} sequentially
+only on compact inputs (Section~\ref{sec:outer-operations}).
+
+\subsection{Constructive membership, orbits, and kernels}\label{sec:group-operations}
+A later comparison may use another action of the same group.
+To evaluate that action on a returned witness or stabilizer generator,
+we express the element in the input generators by a straight-line
+program of polylogarithmic depth.
+
+\begin{lemma}[Short-depth constructive membership]
+\label{lem:short-lifts}
+Let $G=\langle s_1,\ldots,s_k\rangle$ act faithfully on $n$ points,
+with its generators given as permutations. Suppose $M\ge 2$ bounds the
+input length and $\log_2 |G|\le(\log_2 M)^c$ for a fixed $c$.
+Given a permutation $g$, one can decide membership in $G$ and, on
+success, construct a polynomial-size straight-line program for $g$ in
+the $s_i$ of depth $(\log M)^{O(1)}$. The construction has the same
+depth bound and uses $M^{O(1)}$ processors.
+\end{lemma}
+
+\begin{proof}
+We construct a Schreier chain and record its transversal words.
+To compress an ordered generator list of a subgroup $H$, retain each
+generator outside the subgroup generated by the preceding entries,
+testing all prefixes in parallel by permutation-group membership
+\cite[Theorem~1.2(a)]{BabaiLuksSeress}. The retained list generates $H$
+and has at most $\log_2 |H|$ elements.
+
+For $H\ne 1$, take the first point $\beta$ moved by a generator. Boolean
+repeated squaring on the orbit graph of the generators and their
+inverses, storing a middle vertex for each newly connected pair, gives
+after $\lceil\log_2 n\rceil$ stages a transversal element $t_y$
+carrying $\beta$ to each orbit point $y$, with $t_\beta=1$. It is a product of
+depth $O(1+\log n)$ in the generators of $H$. For each generator or
+inverse $s$ and each orbit point $y$ form
+\[
+                          t_{s y}^{-1} s t_y .
+\]
+These elements generate $H_\beta$ by Schreier's lemma. Compress the list
+and continue at $H_\beta$. Each nonterminal iteration decreases the group
+order by a factor of at least two. Per iteration the number of records
+is polynomial in $M$, and concatenating programs adds $O(1+\log n)$ to
+their group-operation depth.
+
+To sift $g$, check that $y=g\beta$ belongs to the computed orbit and
+replace $g$ by $t_y^{-1}g$ at each level. The original element belongs
+to $G$ exactly when all tests succeed and the final residue is the
+identity. In that case the product of the selected transversals gives
+its program. There are at most $\log_2|G|$ levels, each using NC
+operations on polynomially many shared records.
+\end{proof}
+
+\begin{corollary}[Orbits of polynomial size]\label{cor:small-orbit}
+Let $G$ be given as in Lemma~\ref{lem:short-lifts} with input
+bound $M$. Suppose orbit points have $M^{O(1)}$-bit representations
+and that applying a given $g\in G$ to a point and testing equality
+of points are in NC in $M$. Given $x$ and a capacity $B\le M^{O(1)}$,
+NC circuits enumerate $Gx$ with representatives and generators of
+$G_x$, or report that $|Gx|>B$.
+\end{corollary}
+\begin{proof}
+Write $G_i=T_iG_{i+1}$ for the chain and transversals above, and let
+$x$ be the starting point. From $\{x\}$ at the bottom, compute
+\[
+                  G_ix=\bigcup_{t\in T_i}t(G_{i+1}x)
+\]
+by parallel translation and deduplication, keeping a group
+representative $t_y$ for each entry $y=t_yx$. If the orbit has size at
+most $B$, every list before deduplication has at most $nB$ entries.
+Report overflow as soon as more than $B$ entries survive. For every
+generator or inverse $s$ and retained point $y$, the elements
+$t_{sy}^{-1}s t_y$ are Schreier generators of the stabilizer.
+\end{proof}
+
+\paragraph{Normal quotients.}
+For $K\trianglelefteq G$ of polynomial index, apply
+Corollary~\ref{cor:small-orbit} to the identity coset under left
+translation. Represent a coset by one element and test equality by
+membership in $K$. Looking up all pairwise products of representatives
+gives the quotient table.
+
+\begin{lemma}[Computing with an additive kernel]\label{lem:additive-kernel}
+Let $H$ be given by a tower of a constant number of surjections
+ending in a faithful permutation group of degree $N^{O(1)}$. Each
+kernel is elementary abelian with prime at most $N^{O(1)}$ and is
+given in additive coordinates. Suppose the input has $N^{O(1)}$ bits,
+$\log |H|=(1+\log N)^{O(1)}$, and multiplication, inversion,
+projection, kernel coordinate conversion and conjugation on each
+kernel are in NC in $N$. For any subgroup given by generators,
+NC circuits decide membership and construct straight-line programs
+of size $N^{O(1)}$ and depth $(1+\log N)^{O(1)}$ for members.
+Let $\pi$ be the projection from $H$ to the next group in the tower.
+For a given subgroup $K\le H$, the circuits also compute a basis of
+$K\cap\ker\pi$, the intersection with the top kernel, and lift
+generators of any given subgroup of $\pi(K)$ to elements of $K$.
+\end{lemma}
+\begin{proof}
+At each layer let $H_1$ be the subgroup under consideration. Maintain
+a chain for its image $\overline{H}_1$ with polynomial-size left
+transversals, their words in the generators, and a procedure for
+sifting into transversal normal form. Lemma~\ref{lem:short-lifts}
+starts the induction. This chain gives a small presentation of $\overline{H}_1$.
+For each transversal element $t$ at level $i$ and each transversal
+letter $s$ or inverse from level $i$ or deeper, impose
+\[
+                        s t=t' v ,
+\]
+where $t'$ represents the coset of $st$ and $v$ is the sifted suffix
+in deeper levels. Include $t=1$. These relations suffice because multiplying
+a normal form on the left by a letter restores its first transversal
+and leaves a word on deeper levels, where the same argument applies.
+Distinct normal forms have distinct images in $\overline{H}_1$ by
+uniqueness of sifting. Include also the definitions of the
+transversal words and the normal forms of the input generators.
+All right sides have polylogarithmic word depth.
+
+Lift these relations through the given extension, evaluating each
+transversal word on the actual lifts. Their deviations normally
+generate the projection kernel in $H_1$, since imposing
+them gives exactly the presented image. In additive coordinates normal
+closure is linear span closed under the generator conjugations.
+Each strict enlargement raises dimension, so at most $\log_2|H|$
+rounds give a basis, with word lifts retained. To sift an element,
+first sift its projection, remove the corresponding lift, and solve
+for the residue in this basis. Failure of either test rejects.
+The powers $0,\ldots,p-1$ of each basis generator in a kernel of
+characteristic $p$ give the new transversals along its coordinate
+flag. This extends the chain by at most $\log_2|H|$ levels. Repeat for
+each layer, using its own projection and kernel coordinates. Word
+programs share their intermediate products. Finally, lifts of image
+generators together with the kernel basis generate the full preimage.
+The orbit enumeration of Corollary~\ref{cor:small-orbit} uses only the
+chain and its polynomial transversal sizes, so it applies to this
+lifted chain as well.
+\end{proof}
+
+The kernel of a homomorphism $\eta:H\to(\mathbb F_p^m,+)$ given on
+generators, as in \cite[Lemma~3.1]{QiaoZhang}, needs no enumeration of
+its target when $pm$ is polynomially bounded. For a visible group
+adjoin $m$ copies of $\mathbb F_p$ to its permutation domain. On
+copy $i$ translate by the $i$th coordinate of $\eta(h)$. Compute
+the pointwise stabilizer of the new zero points in this joint
+action~\cite[Theorem~1.3]{BabaiLuksSeress}. Its projection back
+to the original domain is exactly $\ker\eta$.
+
+For a symbolic top kernel $B$ of $H$, use
+Lemma~\ref{lem:additive-kernel} to find a basis of $B$ with words.
+Evaluate $\eta$ on this basis. If $B$ has characteristic different
+from $p$, then $\eta(B)=0$ and $B\cap\ker\eta=B$. Otherwise
+linear algebra gives a basis of $\eta(B)$ with preimages and a
+basis of $B\cap\ker\eta$.
+The induced map
+\[
+ H/B\longrightarrow \mathbb F_p^m/\eta(B),\qquad
+ hB\longmapsto\eta(h)+\eta(B)
+\]
+is well defined. Compute its kernel recursively down the bounded
+tower. Lift each returned generator by its word to $h\in H$ and
+solve for $b\in B$ with $\eta(b)=-\eta(h)$. The corrected lifts
+$bh$ and the basis of $B\cap\ker\eta$ generate $\ker\eta$ since
+they cover its image and kernel under projection. Prefix ranks
+choose a basis of $\eta(H)$ among the original generator images.
+
+\subsection{Primitive linear actions}\label{sec:primitive-component}
+A quasisimple group is perfect with nonabelian simple quotient by its
+center. The following construction uses one composition series to
+recover the large quasisimple subgroup promised on a primitive block.
+
+\begin{lemma}[Recovering a quasisimple subgroup]
+\label{lem:primitive-component}
+Let $P\leq \mathrm{GL}(r,p)$ be given by generators, where $p$ is prime
+and $r\ge1$. Set $v=p^r$. Suppose $P$ has a normal quasisimple subgroup
+$S$ with
+\[
+     [P:S]\le v^5,\qquad |Z(S)|<v,\qquad |S/Z(S)|>v^5 .
+\]
+From the generators of $P$ alone one can compute matrix generators
+of $S$ and short-depth straight-line programs for them in the input.
+The algorithm is deterministic and uses polynomially many processors
+and polylogarithmic depth in $v$ plus the input length.
+\end{lemma}
+
+\begin{proof}
+Expand the action on the $v$ vectors of $\mathbb F_p^r$ and compute a
+composition series $P=C_0\triangleright\cdots\triangleright C_t=1$
+in this faithful permutation action
+\cite[Theorem~1.2(d)]{BabaiLuksSeress}. Every proper normal subgroup
+$U$ of $S$ lies in $Z(S)$. Otherwise its image modulo $Z(S)$ is the
+whole simple quotient, whence $S=U Z(S)$ and $S=[S,S]\le U$.
+
+Take the last $i$ such that $S\le C_i$, and put $K=C_{i+1}$. The
+nontrivial image of $S$ is normal in the simple group $C_i/K$, so
+$C_i=SK$. Also $S\cap K$ is a proper normal subgroup of $S$, hence
+is central. Since $S/(S\cap K)$ is nonabelian simple, $S\cap K=Z(S)$.
+Consequently $|C_i/K|>v^5$. This locates $i$ algorithmically. By
+Jordan--Hölder, all other composition factors come from $Z(S)$ or
+$P/S$ and have order at most $v^5$. Compute all $|C_j|$ in parallel
+\cite[Theorem~1.2(b)]{BabaiLuksSeress} and select the unique $j$ with
+$|C_j|>v^5|C_{j+1}|$.
+
+Normality gives $[K,S]\le K\cap S=Z(S)$. For each $k\in K$ the map
+$s\mapsto ksk^{-1}s^{-1}$ is then a homomorphism from $S$ to its
+center. Perfectness makes this map trivial. Since $C_i=SK$, it follows that
+\[
+                  C_{C_i}(K)=S Z(K),\qquad [C_{C_i}(K),C_{C_i}(K)]=S .
+\]
+Here $C_i$ normalizes $K$. The centralizer and its derived subgroup are
+therefore computable in NC in the original permutation representation
+\cite[Theorem~7.1(3),(4)]{BabaiLuksSeress}. Read the output matrices
+from the images of the standard basis vectors. The bound
+$\log_2|P|\le r^2\log_2 p\le(\log_2 v)^2$ allows
+Lemma~\ref{lem:short-lifts} to produce the programs for all output
+generators in parallel.
+\end{proof}
+
+In the unbounded primitive case of \cite[Appendix~B.3]{QiaoZhang},
+the structural theorem gives $[P:S]\le p^{5r}$. The faithful simple
+constituent in \cite[Lemma~B.2]{QiaoZhang} gives $|Z(S)|<p^r$. Their choice
+$|P|>p^{c_0r}$ with $c_0>12$ implies the remaining strict
+inequality. Thus Lemma~\ref{lem:primitive-component} supplies the
+generators of $S$ using the action on $p^r$ vectors.
+
+Both the classical group recognition tests in \cite[Appendix~B.3]{QiaoZhang}
+and the congruence algorithm in Section~\ref{sec:classical-operations}
+use standard bases and full isometry groups of formed spaces.
+
+\begin{lemma}[Formed spaces]\label{lem:formed-space}
+Let $X$ be a space of dimension $a$ over a field $K$ of order $q$,
+with a nonsingular alternating, Hermitian or quadratic form, or a
+nonsingular symmetric form in odd characteristic. With $q^{O(a)}$
+processors and depth polynomial in $a$ and $\log q$ one can construct
+a basis of $X$ in which the form matrix is the same for all isometric
+spaces of the family, and generators of the full isometry group.
+\end{lemma}
+
+\begin{proof}
+Test all pairs of vectors for a hyperbolic pair, with pairing one and
+both vectors isotropic. For an alternating form the latter condition
+is automatic. Split off its orthogonal complement using linear
+equations and repeat. Witt decomposition over a finite field leaves
+anisotropic dimension at most two. Normalize that last space by taking
+the least coefficient tuple among its ordered bases. These operations
+give the same form matrix on isometric spaces of the same family.
+There are at most $a$ dependent iterations, each with at most $q^{2a}$
+candidate pairs.
+
+For the isometry group, fix a hyperbolic pair and list all its
+admissible images. Each image extends to an explicit isometry by
+matching the bases just constructed in the two orthogonal complements.
+Together with the isometry group of the original complement, fixing
+the pair, these maps generate the whole group by orbit--stabilizer.
+Only the original complement needs a recursive generator computation.
+The bases for the image complements are computed side by side. On an
+anisotropic space, of dimension at most two, list the isometries
+directly. There are at most $a$ generator levels.
+\end{proof}
+
+\begin{theorem}[Parallel construction of the structural coordinates]
+\label{thm:parallel-structure}
+Let $H\leq\mathrm{GL}(d,p)$ be given by matrices over a prime field,
+and let $n$ be $p^d$ plus the input length.
+The outputs of \cite[Theorems~5.1--5.3 and Lemmas~5.4--5.5]{QiaoZhang}
+can be constructed deterministically with $n^{O(1)}$ processors
+and depth $(1+\log n)^{O(1)}$. These outputs include
+primitive block systems, natural module coordinates, diagonal
+identifications, the factorization cover and the enumerated joint
+image on multiplicities and outer cosets. The separation step in
+\cite[Lemma~5.6]{QiaoZhang} has the same bound when the participating
+actions have polynomial permutation degree and the original group has
+order at most $2^{(\log n)^{O(1)}}$. In all these constructions we
+can retain full preimages in an original group satisfying the
+hypotheses of Lemma~\ref{lem:additive-kernel}.
+\end{theorem}
+
+\begin{proof}
+We use four kinds of parallel operations to implement the constructions
+of \cite[Appendix~B]{QiaoZhang}.
+\begin{itemize}
+\item[(a)] \emph{Permutation group operations.} Matrix subgroups on
+spaces of prime-field dimension $O(d)$ act faithfully on $n^{O(1)}$
+vectors, and further specified permutation actions are kept on a
+disjoint union of domains. Composition series, orders, centers,
+kernels of specified actions, derived groups and centralizers of
+normal subgroups are covered by
+\cite[Theorems~1.2, 1.3 and~7.1]{BabaiLuksSeress}.
+Lemma~\ref{lem:short-lifts} supplies membership, words, generator
+compression, and orbits on explicit domains with stabilizers and
+transversal words. Generators for a preimage are lifts of the image
+generators together with generators of the full kernel. For each
+lift, apply Lemma~\ref{lem:short-lifts} in the image and evaluate the
+program in the original generators. For a specified symbolic additive
+kernel use Lemma~\ref{lem:additive-kernel} at the original group.
+\item[(b)] \emph{Linear algebra.} We compute spans, fixed spaces,
+intertwiner spaces, invariant forms, equivariant projections, and
+bases over endomorphism fields by solving linear systems of size
+$n^{O(1)}$ over finite fields.
+\item[(c)] \emph{Searches} through seed vectors, field elements,
+frames and candidate images. Each list has length $n^{O(1)}$. Test
+its entries in parallel and take the first success.
+\item[(d)] \emph{Enumerations} of quotients and joint images of order
+$n^{O(1)}$. In place of breadth-first search use
+Corollary~\ref{cor:small-orbit}, testing equality by membership of the
+difference in the kernel, or componentwise in a joint image.
+\end{itemize}
+It remains to count the steps that depend on one another and to
+describe the constructions we change.
+
+\paragraph{Flags and primitive blocks.}
+We replace the repeated span closure in \cite[Appendix~B.2]{QiaoZhang}
+by an orbit computation. For every nonzero seed in the current
+$H$-space, compute its orbit by graph reachability and take the span
+of that orbit. Split at the first proper span and recurse on the
+subspace and the quotient. The binary refinement has at most $2d-1$
+nodes. Operations of kind~(a) give the kernel $O_p(H)$ of the graded
+action. On an irreducible section, choose a basis from each seed's
+orbit by prefix ranks. Expand the remaining orbit points in that
+basis to form the dependency graph and compute its connected
+components. All seeds run in parallel.
+At a split, find a block stabilizer and transversal words by the
+orbit construction in Lemma~\ref{lem:short-lifts}. Recurse on this
+block and translate the result to all the others. Each such recursion
+at least halves the current dimension.
+
+\paragraph{Local groups and coordinates.}
+Write $P_i$ for the primitive image on block $W_i$ of dimension $d_i$,
+and compare its order with $p^{c_0d_i}$. For each unbounded image
+compute the quasisimple $S_i$ by Lemma~\ref{lem:primitive-component},
+in place of \cite[Lemma~B.1]{QiaoZhang}. In \cite[Lemma~B.2]{QiaoZhang}, and in
+every later search for a simple submodule, a least-dimensional nonzero
+cyclic span replaces the recursive invariant-span search. Such a span
+$X$ is a simple submodule. Intertwiner equations give
+$K=\operatorname{End}_{S_i}(X)$ and $M=\operatorname{Hom}_{S_i}(X,W_i)$.
+The field $K$ injects into $X$ by evaluation at any nonzero vector,
+so all its elements can be enumerated as prime-field combinations of a
+basis in at most $p^{d_i}$ trials. Field arithmetic uses composition of
+the actual endomorphisms.
+
+For the classical tests of \cite[Appendix~B.3]{QiaoZhang}, set
+$q=|K|$ and $a=\dim_K X$. Then $q^a\le p^{d_i}$.
+The equations for bilinear and
+quadratic coefficients are linear over $K$, and the Hermitian equations
+are linear over the fixed field of the involution $z\mapsto z^{\sqrt q}$
+when $[K:\mathbb F_p]$ is even. The invariant bilinear or sesquilinear
+space before imposing symmetry has dimension at most one over $K$, by
+absolute irreducibility over the endomorphism field and Schur's lemma.
+In characteristic two polarization is injective on invariant quadratic
+forms. Thus each family has at most $q$ candidate forms, and all may be
+tested. Generate the special linear candidate by elementary matrices,
+enumerating their parameters in $K$. For the other families
+Lemma~\ref{lem:formed-space} gives the full isometry group and the
+standard coordinates. Keep the full symplectic group. In the
+unitary and orthogonal cases take the derived group to obtain the
+special unitary group or $\Omega$ in the prescribed stable range. Test equality of the
+generated candidate and the actual $S_i$ on $X$ by mutual membership.
+
+The alternating test of \cite[Lemma~B.4]{QiaoZhang} has two candidate
+letter counts $m=\dim_{\mathbb F_p}X+1,\dim_{\mathbb F_p}X+2$. Put
+\[
+ U=\{v\in\mathbb F_p^m:\textstyle\sum_j v_j=0\},\qquad
+ \overline U=U/(U\cap\langle\mathbf 1\rangle).
+\]
+The intersection is zero when $p\nmid m$. Discard candidates
+with $\dim\overline U\ne\dim X$ or $m!/2\ne|S_i|$. The test
+computes an invariant bilinear form on $X$ and the projective orbits
+by reachability on at most $p^{d_i}$ points. In every orbit of size
+$\binom m2$ it forms the graph of nonzero pairings of distinct lines
+and recovers the letters as stars by local tests on common
+neighborhoods. Evenness and the order of the letter
+image are of kind~(a), and the intertwiner from the fully deleted
+module to $X$ is of kind~(b). Both modules are simple once the image is
+verified as $\operatorname{Alt}_m$, so every nonzero solution is
+invertible. For a generator $h$ of $P_i$, evaluate the
+letter images of $hsh^{-1}$ using membership words for the generators
+$s$ of $S_i$. Fix a letter $a$. For every candidate image $b$,
+compute the orbit of $(a,b)$ under the paired letter actions. Retain
+the bijection $\pi_h$ whose graph is the successful orbit, checking
+both projections and the conjugation equations. The multiplicity
+map $\mu_h$ solves linear equations.
+Tensor the inclusion of
+$U$ into the letter module and the projection $U\to\overline U$
+with the identity on $M$. Compose the latter map with the computed
+intertwiner and evaluation map to recover the block. Transversal words for each block
+orbit transport these data to the other blocks.
+
+\paragraph{Diagonal factors.}
+In \cite[Lemma~B.3 and proofs of Theorems~5.2--5.3]{QiaoZhang}, take
+$S_i=1$ on bounded blocks. The quotients $P_i/S_i$ and $N_{\rm blk}/C$
+and the bounded or unselected classical local images are of kind~(d),
+by their $p^{O(d)}$ order bounds. The block kernel $N_{\rm blk}$ and
+the groups $M_{\rm blk}$, $C=M_{\rm blk}'$,
+\[
+   J_i=\ker(C\longrightarrow S_i/Z(S_i)),\qquad
+   Q_I=\Bigl(\bigcap_{j\notin I}J_j\Bigr)'
+\]
+and their centers are of kind~(a). Each is a joint kernel on the
+blocks, on the enumerated quotients, on the $K$-projective points of a
+classical image or on the letters of an alternating one, or a derived
+group. Orders select the classical factors generating $D$.
+Decide $J_i=J_j$, and match $gQ_Ig^{-1}$ to the listed $Q_J$ for each
+generator $g$, by mutual generator membership. For the links within a
+class $I$ lift generators of the projective image at one coordinate to
+$C$ and project to another.
+
+For the coordinate identifications of \cite[Theorem~5.2(4)]{QiaoZhang}
+use the matrices of the \emph{same generators of $Q_I$} at both
+coordinates. Enumerate isomorphisms between the defining fields by
+the images of an algebra generator, itself found by testing every
+element. Apply each field isomorphism, try the natural and
+contragredient matrices, solve the intertwiner equations, and verify
+the solution on all generators. Every nonzero solution for these
+simple modules is invertible. All field-element trials are on lists
+of length at most $p^d$.
+
+\paragraph{Semilinear covers and separation.}
+In \cite[Appendix~B.5]{QiaoZhang} the fixed vectors of $D$ and the
+span of all $(s-1)V$ over its generators $s$ are of kind~(b). The
+isotypic decomposition of the latter space has at most $\dim V=O(d)$
+successive rounds. Each takes a least cyclic span, a Hom space and an
+equivariant projection found by linear equations. A fixed number of copies and
+duals uses direct sums of these maps and inverse transposes of the
+basis changes, regrouping equivalent simple summands by intertwiner
+tests. For each normalizing generator in \cite[Lemma~5.4]{QiaoZhang},
+compute its permutation of the isotypic components and read its field
+isomorphism from conjugation of the scalar matrices. To implement
+the remaining automorphism $\alpha$ of the full matrix algebra,
+solve $uT=\alpha(T)u$ for a nonzero $u$ on all matrix units $T$.
+The kernel of $u$ is invariant under every matrix unit, so $u$ is
+invertible. Linear algebra then gives the multiplicity map.
+Adjoin to the resulting lifts all reciprocal pairs $(c,c^{-1})$ for
+nonzero elements of each $K_j$ on its own summand. These give the full
+kernel of the factorization cover. The cover acts faithfully on
+$\bigoplus_j(X_j\oplus M_j)$, of prime-field dimension $O(d)$. For its
+fiber product with the original acting group take paired generator
+lifts, the scalar kernels and the full original projection kernel.
+Thus it is represented by the old action together with this new vector
+action.
+
+The joint image in \cite[Lemma~5.5]{QiaoZhang} is of kind~(d).
+Identify two records of the cover precisely when their multiplicity
+actions agree and their projected elements differ by an element of $D$.
+Schreier generators for the stabilizer of the identity point in this
+regular image, formed on original lifts, generate the full kernel.
+In \cite[Lemma~5.6]{QiaoZhang}, with its two homomorphisms $\alpha$ and $\beta$, compute
+$\ker\alpha$ and adjoin lifts of generators of
+$E$ to get $\alpha^{-1}(E)$. Take the kernel of $\beta$ on that
+subgroup. Word lifting now supplies preimages of $(e,1)$ for all
+prescribed generators $e$ of $E$. These steps take a bounded number of
+dependent kernel and lift computations.
+
+All serial iteration counts above are polynomial in $d$ and $\log p$,
+and all searched and enumerated lists have polynomial length in $n$.
+The subgroup operations only use the displayed actions and preserve
+original kernel generators throughout.
+\end{proof}

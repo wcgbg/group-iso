@@ -1,6 +1,6 @@
 # Lean proof of polynomial-time group isomorphism
 
-For finite groups given by their multiplication tables, the paper’s main theorem is `GroupIso.headline`. To inspect it in Lean, import the library and print its assumptions. [Paper](../manuscript/main.pdf) · [Declaration and proof](GroupIso/Main.lean)
+For finite groups given by their multiplication tables, the paper’s main theorem is `GroupIso.headline`. To inspect it in Lean, import the library and print its assumptions. [Paper](../paper/main.pdf) · [Declaration and proof](GroupIso/Main.lean)
 
 ```lean
 import GroupIso
@@ -13,10 +13,10 @@ One machine accepts exactly the pairs of valid isomorphic group tables. The form
 
 ## Reproduce the build
 
-Install [elan](https://github.com/leanprover/elan) and Git. Starting in the directory containing the paper and the `lean/` folder, run:
+Install [elan](https://github.com/leanprover/elan) and Git. From the repository root, run:
 
 ```sh
-cd lean
+cd polytime/lean
 lake exe cache get
 lake build
 ```

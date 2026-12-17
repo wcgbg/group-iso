@@ -1,0 +1,373 @@
+% !TeX root = ../main.tex
+\section{A parallel reduction to complete cubic transport}
+\label{sec:quotient-reduction}
+
+We reduce table isomorphism to the cubic transporter of
+Section~\ref{sec:interface}. For each returned permutation,
+Lemma~\ref{lem:short-lifts} supplies an expression in the input
+generators whenever we need to evaluate another action.
+
+\begin{lemma}\label{lem:fitting-free}
+Given Cayley tables of Fitting-free groups $G,G'$ of order $N$,
+deterministic logspace-uniform NC circuits report emptiness or return
+an isomorphism $G\to G'$ and generators of $\Aut(G)$.
+\end{lemma}
+\begin{proof}
+For the trivial group return the identity. Otherwise compare the
+multisets of simple factors of the two socles and reject a mismatch.
+For each isomorphism type $T$, choose an isomorphism from $T$ to
+each copy of $T$ in the socle. These maps embed $T$ diagonally in
+the product of its copies. The product of the embeddings over all
+types is a \emph{diagonal product}. Fix one for $G$ and try all
+those for $G'$ in parallel. There are at most $N^2$ choices
+\cite[Lemma~7.8]{GJL}.
+
+For each choice, Grochow, Johnson, and Levet~\cite[Lemma~7.14]{GJL}
+construct two codes with one word per group element. Each position
+represents the action on a minimal normal subgroup. Positions of
+type $i$ have a common alphabet group $\Gamma_i$ with socle
+$T_i^{t_i}$, where $T_i$ is nonabelian simple. The identifications
+with $\Gamma_i$ carry the chosen diagonals to the standard diagonal.
+The allowed local group $W_i\le\Aut(\Gamma_i)$ fixes the standard
+diagonal \emph{pointwise}. Its action on the $t_i$ simple factors
+is faithful \cite[Lemma~7.9]{GJL}. Indeed, an element in the kernel
+acts separately on each factor. Fixing every $(x,\ldots,x)$ forces
+each of these actions to be trivial. An automorphism fixing the
+socle pointwise is trivial because the socle has trivial centralizer.
+
+If $m_i$ positions have type $i$, the position permutations and local
+maps act as $\prod_i(W_i\wr\mathrm{Sym}(m_i))$ on disjoint blocks
+of $t_i$ points, one block per position. This action is faithful
+and has degree
+\[
+  \sum_i m_i t_i\le \log_2|\operatorname{Soc}(G)|\le\log_2 N .
+\]
+Reject unequal type counts. After matching the remaining positions
+by type, we intersect cosets on the surviving blocks. Inverting the
+cosets converts our left-coset convention to the right-coset
+convention of \cite[Proposition~3.1]{GJL}. The alphabet tables
+and lists of local maps have polynomial size, so a factor permutation
+can be converted back to its unique listed alphabet map by lookup.
+
+We use the dynamic program in \cite[proof of Theorem~4.3]{GJL}.
+For partial strings $y,z$, restrict each code to words extending its
+partial string and delete the fixed positions. The state $I(y,z)$
+stores all equivalences between the two residual codes. Discard
+states with unequal residual code sizes or unequal numbers of
+remaining positions of any type. With no positions left, two
+nonempty residual codes have the unique empty equivalence.
+
+Fix one remaining source position. Try every target position of the
+same type and every allowed alphabet bijection in parallel.
+Require the bijection to map the set of occurring source symbols
+\emph{onto} the set of occurring target symbols. This check rules
+out extra target fibers when intersecting over nonempty source
+fibers in the recurrence of \cite[Theorem~4.3]{GJL}. It is a parallel scan
+of the explicit codewords. For each matched symbol pair, the
+corresponding child state describes the equivalences of the two
+fibers on the remaining positions. Intersect these cosets by a
+balanced tree using \cite[Proposition~3.1]{GJL}. A common map
+extends by the chosen position and alphabet bijection to an
+equivalence of the residual codes, since the matched fibers
+partition both codes. Conversely every equivalence arises this way.
+
+The union over all successful choices is a single coset whenever
+nonempty, since it consists of all equivalences of the two residual
+codes. Extend the child stabilizers by the identity on the chosen
+source position. Choose one witness $w$ and collect all branch stabilizer
+generators and all $w^{-1}w'$ for branch witnesses $w'$. Compress
+this list by prefix membership. This combines all choices at once
+without assuming that partial unions are cosets. There are at most
+$N2^{O(\log N)}$ partial strings per side, obtained by restricting
+each word to every subset of positions, and $O(\log N)$ successive
+levels. The empty partial strings give the full code equivalence
+coset, written with source generators.
+
+By \cite[Lemma~7.14]{GJL} each equivalence lifts uniquely. Explicitly, apply its
+coordinate permutation and local alphabet maps to every source
+codeword in parallel and look up the resulting word in the target
+list. For a source stabilizer generator use the source list on both
+sides. The embeddings of \cite[Section~7.3]{GJL} are faithful, so each
+lookup has a unique group-element label. These table maps respect
+composition by construction. Undo the source and target coordinate
+identifications on the witness, and conjugate the source generators
+through the source identification. Thus each nonempty diagonal case
+returns a table isomorphism $u_j$ and generators of its source
+subgroup $K_j$. All lookups have polynomial size and logarithmic
+depth.
+
+By \cite[Corollary~7.7, equation~(1), and Section~7.5]{GJL},
+$\Iso(G,G')=\bigcup_j u_j K_j$. If the union is nonempty, choose a
+representative $u$ from it. Each $K_j$ is a subgroup of $\Aut(G)$,
+and each $u^{-1}u_j$ is an element of $\Aut(G)$. Since
+\[
+  \Aut(G)=u^{-1}\Iso(G,G')=\bigcup_j (u^{-1}u_j)K_j,
+\]
+the generators of the $K_j$ together with the elements $u^{-1}u_j$
+generate $\Aut(G)$. This uses only polynomially
+many output permutations. For uniformity, index a partial string
+by a word and a subset of positions, retaining the first index of
+each distinct string. Each index has $O(\log N)$ bits. The subset
+searches for coset intersection in \cite[proof of Proposition~3.1]{GJL}
+also use subsets of one $O(\log N)$-point domain at a time.
+A logspace machine can enumerate these indices and the levels of
+the balanced intersection trees. Balancing the unbounded fan-in
+gates preserves polynomial size and polylogarithmic depth.
+\end{proof}
+
+\begin{theorem}\label{thm:cubic-reduction}
+There is a uniform parallel reduction from computing the isomorphism
+coset of two Cayley tables of order $N$ to the cubic transporter
+of Section~\ref{sec:interface}.
+Counting each oracle gate as depth one, the reduction has depth
+$(1+\log N)^{O(1)}$ and polynomial size. The number of calls and their
+total bit length are polynomial in $N$.
+\end{theorem}
+
+\begin{proof}
+We use the extension and cohomology algorithms of
+\cite[Section~9 and Appendix~F]{QiaoZhang}. We give the resource
+analysis and the parallel replacements for their sequential subroutines.
+All constructions below on large cochain spaces are linear algebra on
+polynomial-size matrices over $\mathbb F_p$, with arithmetic on
+$O(\log N)$-bit field elements.
+
+\paragraph{The subgroup series and the initial quotient.}
+On a table, repeated squaring of subsets containing the identity computes
+the subgroup generated by a given set and its inverses in
+$O(1+\log N)$ rounds. Thus the normal closures of all individual
+elements and their derived series, of at most $\lceil\log_2 N\rceil+1$
+steps, are computable concurrently. An element belongs to the solvable
+radical precisely when its normal closure is solvable. For a nontrivial
+radical, let $R_*$ be its last nonidentity derived term and let $p_*$
+be the smallest prime dividing $|R_*|$. Take the subgroup of $R_*$
+killed by $p_*$. For a nontrivial quotient with trivial radical,
+generate its socle from its
+inclusion-minimal nontrivial principal normal closures. Each minimal
+normal subgroup is the normal closure of any of its nonidentity
+elements. Repeating this test inside the socle lists its nonabelian
+simple direct factors.
+All cosets and quotient operations can be tabulated using the least
+element of each coset. Trial division through $N$ is parallel.
+These constructions give the characteristic series of
+\cite[(9.3)]{QiaoZhang} in at most $\lfloor\log_2 N\rfloor$ quotient
+steps. Elementary abelian table groups are coordinatized by successively
+choosing the first element outside the current span and tabulating its
+cyclic translates, in at most $\log_2 N$ steps.
+
+For the group-isomorphism induction use this series up to the radical.
+Construct it on both tables and reject different lengths, different
+kernel primes or dimensions at corresponding steps, or unequal
+terminal quotient orders. Each choice is invariant under isomorphism.
+Apply Lemma~\ref{lem:fitting-free} to the two terminal quotients and
+reject an empty coset. Lift the resulting coset in reverse order.
+
+\paragraph{Module action compatibility.}
+At a group-extension step, identify the characteristic elementary
+abelian kernels with $A=\mathbb F_p^a$ and the quotients with $Q$ using
+the returned quotient witness. The order is $p^a |Q|\le N$. A normalized
+section of either table gives the conjugation action $\theta$ and
+factor set $f(q,r)=s(q)s(r)s(qr)^{-1}$ by table lookups. The other
+choices of quotient identification are represented by $\Aut(Q)$.
+First compare the two actions as in
+\cite[Algorithms~9.13--9.14]{QiaoZhang}, preserving an original
+quotient permutation in every output. Their sequential subroutines
+are replaced as follows.
+
+The module computations of \cite[Proposition~9.15]{QiaoZhang} use an
+algebra routine of cost polynomial in $p$. Instead, for a module $M$
+of dimension at most $a$, form the algebra
+$B=\operatorname{span}\theta(Q)$ from the table and apply
+Lemma~\ref{lem:represented-algebra}, permissible since $p^a\le N$.
+Then $\operatorname{rad}M=(\operatorname{rad}B)M$. On a semisimple
+grade the matrix units in each factor
+$\operatorname{Mat}_h(K)$ identify its isotypic component with copies
+of $K^h$, by transporting a $K$-basis of the first diagonal component
+to the others. On $m$ such copies the module automorphisms form
+$\mathrm{GL}_m(K)$, generated by transvections and invertible diagonal
+scalings. The field has at most $p^a$ elements by the same lemma.
+
+The closure of the input simple types under twists by the allowed
+group $H$ has size at most $|Q|$, since every simple type occurs in the
+regular module. Apply Corollary~\ref{cor:small-orbit} to each starting type, testing
+equality by a nonzero intertwiner between simples. This gives an explicit
+permutation on types for every
+generator. The group $H$ acts on its original faithful domain along
+with these types.
+
+The small-set transport of \cite[Lemma~9.16]{QiaoZhang} becomes a
+parallel recursion. For each multiplicity, the two sets of occurring types
+have size $u\le a$ after the cardinality check. To compute their
+complete transporter, split the source into halves and try every
+candidate image of its first half inside the target in parallel. For
+each candidate solve the first comparison, then solve the second inside
+the coset returned by the first. Singletons are point transporters
+by orbit paths and Schreier generators, and empty sets give the
+whole group. Combine the nonempty answers by the coset union formula.
+Compress the generators at every return, including singleton leaves,
+by Lemma~\ref{lem:short-lifts} before passing a coset to the next
+comparison. Each list then has at most $\log_2|H|$ entries, so the
+work for a node outside its children is bounded by a fixed polynomial
+in $N$ throughout the recursion.
+The work satisfies a recurrence with branching factor
+$2^{u+1}$ and child size at most $\lceil u/2\rceil$ for $u\ge2$,
+giving $2^{O(u)}\operatorname{poly}(N)$ work. The depth recurrence has
+two children in sequence per split, giving $(u+1)(1+\log N)^{O(1)}$
+depth. Applying the multiplicity tests successively costs at most $a$
+such stages. Working throughout on the graph of the action in the
+two domains retains its kernel. Match the simple summands above each
+returned generator and witness by their intertwiners, and adjoin the
+module automorphisms above the identity.
+
+For a non-semisimple module $M$, let $U$ be its radical and put
+$V=M/U$. First compare $U$ recursively. Under the returned group,
+compare the semisimple quotient $V$. Then use the degree-one
+procedure below to compare classes in $H^1(Q,\operatorname{Hom}(V,U))$.
+The arguments $U,V$ have total dimension at most $a$. To lift the
+matched triples, solve one linear system per witness and per
+stabilizer generator \cite[(9.21) and Proposition~9.20]{QiaoZhang}.
+The remaining kernel consists of shears by maps in
+$\operatorname{Hom}_Q(V,U)$, also computed by linear equations.
+There are at most $a$ module levels. A diagonal group embeds
+into $\mathrm{GL}(U)\times\mathrm{GL}(V)\times\Aut(Q)$.
+Since $Q$ has a generating set of size at most $\log_2|Q|$,
+$\log|\Aut(Q)|\le(\log_2 N)^2$ in base two. All groups in these
+comparisons have logarithmic order bounded by a polynomial in $\log N$.
+Compress every returned generator list by prefix membership
+(Lemma~\ref{lem:short-lifts}).
+
+\paragraph{Restriction and inflation.}
+In \cite[Algorithms~9.5 and~9.21]{QiaoZhang} a continuing call at a
+table quotient $R$ compares two points of an invariant subquotient of
+$H^j(R,B)$, $j=1,2$, under the current affine action of a subgroup.
+Normalized bar cochains are arrays indexed by $R^j$ and a basis of
+$B$. Through degree three these have polynomially many coordinates.
+Coboundaries and cocycles are respectively an image and a kernel, and
+the matrices for restriction, inflation, coefficient maps, and the
+action on every cohomology space are constructed from these arrays.
+Let $S$ be the next characteristic subgroup of $R$. If $S$ is
+elementary abelian of characteristic $p$ and acts nontrivially on
+$B$, first pass to the grades $B_k$ of the augmentation filtration.
+Otherwise put $B_1=B$ and use just this grade. For each grade $B_k$, inflation
+leaves at most one continuing task of the same degree on $R/S$
+with coefficient module $B_k^S$. In degree two the middle term also
+gives a degree-one task on $R/S$ with coefficients $H^1(S,B_k)$.
+Below we write $B$ for the current grade.
+
+The quotient--fiber update \cite[(9.8)]{QiaoZhang} after each match, the grade
+presentations \cite[(9.10)]{QiaoZhang}, the degree-one restriction and inflation
+presentations \cite[(9.12)--(9.13)]{QiaoZhang},
+coprime inflation and the degree-two filtration
+\[
+ 0\ \le\ \operatorname{im}(\mathrm{inf})\
+ \le\ \ker(\mathrm{res})\ \le\ H^2(R,B)
+\]
+of \cite[Sections~9.3 and~9.5]{QiaoZhang} are then linear algebra of
+polynomial size. We spell out the augmentation filtration and the middle map. For an
+elementary abelian $S$ of
+characteristic $p$, each power of the augmentation ideal applied to
+$B$ is the span of $(s-1)v$ on a basis of the preceding space for all
+$s\in S$. There are at most $\dim B$ strict steps. For the middle map
+into $H^1(R/S,H^1(S,B))$ of \cite[Lemma~F.1]{QiaoZhang}, solve a
+splitting-cochain system on $S$ for each basis class of
+$\ker(\mathrm{res})$ in parallel, evaluate the conjugation defect in
+\cite[(F.4)]{QiaoZhang} by table lookup, then project modulo the two
+successive coboundary spaces.
+
+For elementary $S$ with trivial action on the grade, $H^1(S,B)$
+has the presentation $B\otimes S^*$. The degree-two restriction is
+$B\otimes\operatorname{Sym}^2 S^*$ at $p=2$ and
+$B\otimes(\bigwedge^2 S^*\oplus S^*)$ at odd $p$.
+The cup products and Bockstein representatives in
+\cite[Proposition~F.2]{QiaoZhang} give the coordinate maps by direct
+evaluation and linear algebra. Thus restriction has at most three
+tensor occurrences. The added argument has dimension $\log_p|S|$.
+For the degree-two middle term use $B\otimes S^*$ as a quadratic
+presentation inside the degree-one algorithm.
+
+\paragraph{Restriction to a product of simple groups.}
+The other case has $S=\prod_i T_i$ with $T_i$ nonabelian simple, and
+uses the corrected action of \cite[Proposition~9.10 and
+Appendix~F.1.3]{QiaoZhang}. Its table searches run in parallel. Each
+$T_i$ is two-generated. Enumerate generating pairs and their candidate
+images in a second factor, generate the corresponding subgroup of the
+product of the two table groups, and check that it is the graph of an
+isomorphism. Comparing the listed automorphisms modulo the listed
+inner ones gives the outer tables. The current group $H$ acts on at
+most $|S|$ explicit tuples of outer coordinates. Orbit paths
+(Lemma~\ref{lem:short-lifts}) give a transversal and the stabilizer
+$H_0$ of the identity tuple. For each generator $g$ of $H_0$ read its
+factor permutation $\sigma_g$ off the factors, find the inner
+correction $n_g\in S$ by parallel search and lift it arbitrarily to
+$q\in Q$. These pairs $(g,q)$ and the generators of $(1,\ker\nu)$, for
+the fixed quotient map $\nu:Q\to R$, generate the pair cover of \cite[(F.2)]{QiaoZhang}. The cover acts
+faithfully on the old permutation domain via $g$ together with the
+extra table $Q$ via $x\mapsto q^{-1}\beta_g(x)$, where $\beta_g$ is the
+action of $g$ on $Q$. Its order exceeds that of $H_0$ by the factor
+$|\ker\nu|$. The corrected matrices $\rho(q)^{-1}\alpha(g)$ of \cite[(F.3)]{QiaoZhang},
+for a tensor argument with $Q$-action $\rho$ and original action
+$\alpha$, and all extra actions are constructed on generators by
+matrix arithmetic and table lookup.
+Every element of $(1,\ker\nu)$ acts trivially on the comparison,
+including its affine part.
+
+Factors of order prime to $p$ are removed by inflation, replacing $B$
+by their fixed space. If $t$ factors
+remain, their index permutation space $Y=\mathbb F_p^t$ satisfies
+$p^t\le |S|$. In the tensor product of the normalized bar resolutions
+of these factors, each basis generator of degree $j$ has positive
+cochain degree in at most $j$ factors. Each basis generator through degree three has at
+most three within-factor entries and one coefficient from the product
+group. All arrays and systems therefore have polynomial size in $N$.
+Construct the comparison chain maps with ordinary bar cochains in both
+directions, one degree at a time through degree $j+1\le3$. Within a
+degree solve for the images of all free generators concurrently by
+lifting their already mapped boundaries and extending by the group
+action.
+
+For $j=1$ the coefficient presentation has degree at most two and
+for $j=2$ it has one argument. Thus the resulting restriction oracle
+inputs have degree at most three in both cases. Process every coset of
+$H_0$ in $H$ in parallel, pulling its target back by its representative.
+Project each full answer from the cover to $H_0$, restore the coset
+representative, and unite the answers in $H$ before continuing.
+Kernels of the corrected tensor actions may have nonzero translations.
+The oracle contract includes those kernels in its input group and
+returns the full original answer. The cover used for this stage is
+discarded on projection. In a subsequent degree-two middle comparison
+the module $H^1(S,B)$ may be used as one argument, since its dimension
+is at most $2\dim B$ by \cite[Lemma~F.3]{QiaoZhang}.
+
+\paragraph{Number of dependent stages and final lifts.}
+Let $\ell\le\log_2|Q|$ be the series length. By
+\cite[(9.18)]{QiaoZhang} a degree-one run with initial coefficient
+dimension $c$ processes at most $(\ell+1)c$ nonzero grades in all. By
+\cite[(9.24)--(9.25)]{QiaoZhang}, a degree-two run started at dimension $a$
+processes at most $(\ell+1)a(1+\log_p|Q|+2\ell)$ grades in its two
+degrees together. These bounds count modules by dimension, so they
+hold even for a sequential traversal of all grades. The outer cosets
+of a nonabelian restriction run in parallel and are united before the
+single continuation of that degree for the grade, so they add no successive
+stages. The degree-one calls for module
+compatibility have $c=\dim U\dim V\le a^2$. All grade constructions
+and fiber updates therefore require only polylogarithmically many
+successive rounds. The estimates in \cite[(9.17) and~(9.23)]{QiaoZhang}
+bound the sum of distinct argument dimensions in each oracle call by
+$O(a+\log_p |Q|)$. Since $p^a|Q|\le N$ and $p\le N$, this gives
+\eqref{eq:scale}. Cochains,
+matrices, and faithful permutation domains have polynomial size.
+
+Finally, the equations in \cite[(9.5)--(9.6)]{QiaoZhang} characterize which compatible
+pairs lift to group isomorphisms. The degree-two comparison supplies
+the witness and generators of all such pairs. Solve \cite[(9.6)]{QiaoZhang} for their
+cochains in parallel, using the source extension on both sides for source
+automorphism generators, and adjoin the kernel maps given by a basis
+of $Z^1(Q,A)$. This generates the full source automorphism group
+because the chosen kernel is characteristic. Compress the permutations
+by prefix membership and use them at the next group-extension step.
+Each of the at most $\log_2 N$ steps uses only the groups and tables
+just bounded, so composition retains polynomial work and polylogarithmic
+depth. The circuits use indexed loops over the stated polynomial
+bounds, padded polylogarithmic iteration, and the uniform NC
+subroutines cited above.
+\end{proof}

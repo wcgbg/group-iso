@@ -1,0 +1,15 @@
+% !TeX root = ../main.tex
+\section{Open question}\label{sec:open}
+
+Can deterministic logspace-uniform Boolean circuits of polynomial
+size and depth $O(\log^2 N)$ decide isomorphism of two groups of
+order $N$ given by their Cayley tables and, on acceptance, return
+the full isomorphism coset?
+
+Lemma~\ref{lem:phase-bound} bounds the number of successive phases
+by $wht$. If each phase has depth at most $T$, this gives a depth
+bound of $whtT$ for the comparison.
+For example, in the ordinary tensor recursion the root weight can
+already be of order $(\log N)^3$ when all three argument dimensions
+are of order $\log N$. This estimate leaves open how many of the
+comparisons counted by the weight actually depend on one another.

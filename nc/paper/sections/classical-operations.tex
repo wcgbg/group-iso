@@ -1,0 +1,185 @@
+% !TeX root = ../main.tex
+\section{Computations in the classical terminal case}
+\label{sec:classical-operations}
+
+Use the size bound \eqref{eq:scale} and the uniform NC model at
+scale $N$. After Lemma~\ref{lem:tensor-compression}, the numerical
+input for the terminal comparison is compact. A deterministic
+algorithm polynomial in the compact bit length can run sequentially.
+If its running time also has a polynomial dependence on $p$, we use
+it sequentially only when $p$ is polylogarithmic in $N$.
+Permutation actions, word programs, and large arrays are processed
+in parallel.
+
+\begin{lemma}[Matrix coordinates for a represented algebra]
+\label{lem:represented-algebra}
+Let $A\subseteq\operatorname{End}_{\mathbb F_p}(V)$ be a unital algebra
+given by a matrix basis. Put $a=\dim V$ and suppose
+$(1+a)\log p=O(1+\log N)$. Deterministic logspace-uniform circuits
+of size $N^{O(1)}$ and depth $(1+\log N)^{O(1)}$ compute its radical $J$,
+the quotient homomorphism to explicit full matrix factors
+$A/J=\prod_i\operatorname{Mat}_{h_i}(K_i)$, and linear lifts through
+this quotient. Each field satisfies $h_i[K_i:\mathbb F_p]\le a$.
+\end{lemma}
+
+\begin{proof}
+Find a composition series of the faithful $A$-module $V$. On each
+current subquotient try each nonzero vector $v$ concurrently and compute
+$Av$ by applying the basis matrices. A reducible module yields a proper
+nonzero span. Split at that span and recurse on the span and the quotient.
+Only $2a-1$ modules occur, and the search at each uses at most $p^a$
+vectors. Test equivalence of the resulting simple modules by computing
+intertwiner spaces. Any nonzero intertwiner between simples is an
+isomorphism.
+
+Choose one $S_i$ per type. The left regular $A$-module embeds in
+$V^{\oplus a}$ by evaluation on a basis of $V$, so the $S_i$ exhaust
+the simple types. Their endomorphism rings $K_i=\operatorname{End}_A(S_i)$
+are finite fields computed by linear equations in their actual
+representation on $S_i$. Construct a $K_i$-basis of $S_i$ by testing
+spans over $\mathbb F_p$ of field multiples of candidate basis vectors.
+Artin--Wedderburn gives a surjection
+\[
+          A\longrightarrow\prod_i\operatorname{End}_{K_i}(S_i)
+\]
+with kernel $J$. Its matrices are the computed actions on the
+composition factors in these bases. Taking its linear kernel and a
+linear section provides the claimed data. The field degree bound
+follows from $h_i[K_i:\mathbb F_p]=\dim_{\mathbb F_p} S_i$.
+\end{proof}
+
+\begin{lemma}[Simultaneous congruence in the table-size budget]
+\label{lem:compact-congruence}
+Given $(1+\log N)^{O(1)}$ pairs $(A_i,B_i)$ of $d\times d$ matrices
+over $\mathbb F_p$ with $(1+d)\log p=O(1+\log N)$, deterministic
+logspace-uniform circuits of size $N^{O(1)}$ and depth
+$(1+\log N)^{O(1)}$ find an invertible $X$ satisfying
+$X^{\mathsf T}B_iX=A_i$ for every $i$ and generators of the common
+isometry group of the $A_i$, or report that no such $X$ exists.
+\end{lemma}
+
+\begin{proof}
+Use the paired-algebra reduction of \cite[Section~4.2]{QiaoZhang}.
+In its initial twisted-equivalence test, include the transposes of the
+two matrix tuples. Constructive matrix tuple equivalence uses
+polynomially many field operations deterministically by the module
+isomorphism reduction of \cite[full version, Proposition~14]{IvanyosQiao}.
+Here the numerical input is compact. In the positive case the
+construction obtains an element $c$ and a represented algebra $A$
+with exchange-transpose involution $*$ on a faithful prime-field space
+of dimension $a=O(d)$. The remaining tasks are to solve $x^*x=c^*c$
+and generate the full unitary group of $A$. Projection onto the first component
+recovers the congruence witness and the full isometry group
+\cite[Section~4.2]{QiaoZhang}. Apply Lemma~\ref{lem:represented-algebra} and transport
+the involution to the quotient. We explain the running bounds for
+both characteristics.
+
+For $p=2$, the algorithm of \cite[Lemma~4.3]{QiaoZhang} gives both semisimple
+outputs in deterministic time polynomial in the actual bit length.
+The generator list is therefore compact. For the radical lifting
+use \cite[Sections~4.4--4.5]{QiaoZhang}. There are at most $\dim A=O(d^2)$ radical
+layers. At each layer the algorithms of \cite[Lemmas~4.4 and~4.6]{QiaoZhang}
+construct the linear correction systems
+and the invariant flag for the obstruction space.
+Their constructions on these compact input matrices take polynomial
+time. The matrix-algebra structure routine of \cite[Lemma~3.2]{QiaoZhang} has $p=2$,
+and the remaining constructions compute images of matrix units,
+traces, and kernels. Each obstruction space has dimension $O(d^2)$.
+For each flag grade, use \cite[Proposition~4.5]{QiaoZhang} to compute
+a point transporter in an
+explicit affine domain of size $2^{O(d)}$. Enumerate this domain in
+parallel. Orbit representatives, stabilizers and their words can be
+computed by the permutation-group and lifting operations of
+Lemma~\ref{lem:short-lifts}, on the disjoint union of the affine grade domain
+and the faithful natural vector domain.
+The successive levels and flag grades thus have total polylogarithmic
+depth. Each lifted generator is corrected by the linear system
+\cite[(4.4)]{QiaoZhang}, and the additive kernels of the successive radical layers
+supply the other generators as in \cite[Section~4.5]{QiaoZhang}. Compress the generators
+after each layer in the faithful action on $2^{O(d)}$ vectors.
+
+For odd $p$ follow the represented-algebra construction closing
+\cite[Section~4.5]{QiaoZhang}, with parallel substitutions for its
+searches. For two simple factors exchanged by $*$, write
+$(a,b)^*=(\tau^{-1}(b),\tau(a))$ for an anti-isomorphism $\tau$.
+A self-adjoint target $(z,\tau(z))$ equals $x^*x$ for $x=(z,1)$.
+The unitary elements are $(g,\tau(g^{-1}))$ for $g$ in the general
+linear group of the first factor. Elementary matrices and invertible
+diagonals give generators of that group. On a
+fixed factor $\operatorname{Mat}_h(K)$, linear equations on a matrix
+basis express $*$ as adjunction for a nonsingular symmetric,
+alternating or Hermitian form with matrix $F$. If the Gram matrix
+requires a scalar normalization, try the scalars in $K^\times$
+concurrently. Writing $z$ for the component of $c^*c$,
+Lemma~\ref{lem:formed-space} both matches $F$ to $Fz$ and generates
+the isometries of $F$, with $|K|^{O(h)}\le p^{O(a)}$ processors.
+Combine the answers for the different factors in parallel. The radical
+correction in \cite[(4.4)]{QiaoZhang} is solved by halving its self-adjoint right
+side, so the norm witness and the unitary generators lift through the
+quotients $A/J^i$ in order. At each layer adjoin a basis of the new
+kernel, the elements $1+y$ with $y+y^*=0$. There are at most $\dim A$
+layers, each a linear solve.
+\end{proof}
+
+
+\begin{lemma}[Classical target coordinates on compact input]
+\label{lem:compact-classical-targets}
+Given the classical product cover, defining fields, natural factor
+coordinates, diagonal identifications and invariant subquotient $W$
+of \cite[Theorem~6.1]{QiaoZhang}, suppose these data occupy
+$(1+\log N)^{O(1)}$ bits and the total natural prime-field dimension
+$d$ satisfies $(1+d)\log p=O(1+\log N)$. Deterministic logspace-uniform
+circuits of size $N^{O(1)}$ and depth $(1+\log N)^{O(1)}$ construct
+the maps $W\hookrightarrow I\to E$ of that theorem and a degree-one
+presentation of the kernel of $I\to E$.
+\end{lemma}
+
+\begin{proof}
+We use the representation-theoretic conclusions of
+\cite[Appendix~C]{QiaoZhang}. For the trivial product take the
+trivial module $I=E=W$ and both maps to be the identity. A nontrivial
+product in the stable range has $d\geq2$. Write $n_*=\max_i n_i$ for the
+largest actual natural dimension over its defining field. Suppose $p$ is odd and $p>n_*$. By
+\cite[Proposition~C.7]{QiaoZhang}, a same-factor component can fail
+to be semisimple only if $p$ divides a natural dimension. All such
+dimensions lie strictly between zero and $p$. The external products
+and the remaining types are also semisimple by the same proposition.
+Thus the whole ambient
+sum of full prime-field matrix modules is semisimple for $D$, the
+specified product of derived groups. The exact input subquotient
+$W=L/P$ embeds in this ambient sum. Compute an equivariant section
+of $L\to W$ by imposing the section identity and the intertwining
+equations on the generators. In a presentation using defining-field
+balancing, pull back to the enclosing prime-field tensor sum first.
+Semisimplicity guarantees the section. Use the whole ambient matrix
+sum as $I=E$ with projection the identity. Its first cohomology
+vanishes by \cite[Theorem~C.9]{QiaoZhang}, and the projection kernel is zero. This
+construction avoids a large-characteristic decomposition algorithm
+on a tensor module of dimension much larger than $d$.
+
+For $p=2$ or $p\le n_*$ we have $p=O(d+1)$. We can therefore run
+the numerical construction of \cite[Appendix~C.5.1]{QiaoZhang} on the
+compressed input. We give the size check, since its stated overall
+time bound also permits searches exponential in $d$. The ordered
+pairs of natural factors, dual choices and twist exponents index
+polynomially many tensor blocks of polynomial dimension in $d$.
+Compute the represented algebras, their radicals and matrix factors
+using the deterministic $\operatorname{poly}(p,\text{input length})$
+algorithm of \cite[Lemma~3.2]{QiaoZhang}. On each radical grade the matrix units
+split the semisimple module into its column modules. Intertwining
+equations identify repeated simple types. Applied to the scalar
+algebra on a pair of factors, this also computes its field components
+directly over $\mathbb F_p$.
+
+All subsequent models of \cite[Appendix~C.5.1]{QiaoZhang} are built from these compact
+blocks by images, kernels, quotients, Hom bases and linear equations. These include
+the quotient models of \cite[Lemma~C.8]{QiaoZhang}, the square and adjoint models of
+\cite[Proposition~C.26]{QiaoZhang} with the projection maps of \cite[Lemma~C.25]{QiaoZhang}, the embedding
+by the Hom-basis maps of \cite[Lemma~6.5]{QiaoZhang}, the separating idempotent, and the
+direct decomposition of the degree-one kernel. These operations
+are polynomial in the compact bit length and $p$. Required full
+classical group generators come from elementary matrices on linear
+factors and from Lemma~\ref{lem:formed-space} on formed natural
+spaces, followed by prefix compression. No enumeration on
+a whole tensor block is needed.
+\end{proof}

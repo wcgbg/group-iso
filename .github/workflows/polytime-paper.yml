@@ -1,0 +1,30 @@
+name: Polytime paper
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "polytime/paper/**"
+      - ".github/workflows/polytime-paper.yml"
+  pull_request:
+    paths:
+      - "polytime/paper/**"
+      - ".github/workflows/polytime-paper.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # Compiles with latexmk and pdflatex on TeX Live; fails on any LaTeX error.
+      - uses: xu-cheng/latex-action@v3
+        with:
+          working_directory: polytime/paper
+          root_file: main.tex
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: polytime-paper-pdf
+          path: polytime/paper/main.pdf
